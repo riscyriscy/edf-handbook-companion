@@ -1,0 +1,21 @@
+#!/bin/sh
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t debugfs debugfs /sys/kernel/debug
+mount -t devtmpfs devtmpfs /dev
+run() {
+    echo "# $1"
+    eval "$1"
+}
+run "ls -1 --color=never /proc/device-tree | tr '\\n' ' '; echo"
+run "tr '\\000' ' ' < /proc/device-tree/serial@9000000/compatible; echo"
+run "tr -d '\\000' < /proc/device-tree/serial@9000000/status; echo"
+run "tr -d '\\000' < /proc/device-tree/rtc@9010000/status; echo"
+run "ls -1 --color=never /sys/bus/amba/devices"
+run "readlink /sys/bus/amba/devices/9000000.serial/driver"
+run "readlink /sys/bus/amba/devices/9000000.serial/of_node"
+run "grep -E 'pl011|pl031|pl061' /proc/interrupts | cut -c1-70"
+run "sed 's/ controller pinctrl-single//' /sys/kernel/debug/pinctrl/pinctrl-handles"
+run "grep -E '^pin (4|5|8) ' /sys/kernel/debug/pinctrl/*/pins | cut -c1-64"
+run "sed -n '1,2p;/clk24mhz/p' /sys/kernel/debug/clk/clk_summary | cut -c1-80"
+poweroff -f

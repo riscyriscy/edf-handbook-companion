@@ -1,0 +1,46 @@
+/dts-v1/;
+#include "virt-soc.dtsi"
+
+/ {
+	model = "sensorfw demo board";
+
+	chosen {
+		stdout-path = &uart0;
+		bootargs = "console=ttyAMA0 rdinit=/init";
+	};
+
+	/* 128 MiB of RAM. A block of 4 KiB at 0x47000000 is taken out of the kernel's use,
+	   because the registers of the pin controller are in it. */
+	memory@40000000 {
+		device_type = "memory";
+		reg = <0x0 0x40000000 0x0 0x8000000>;
+	};
+
+	reserved-memory {
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+		pinmux_regs: pinmux@47000000 {
+			reg = <0x0 0x47000000 0x0 0x1000>;
+			no-map;
+		};
+	};
+};
+
+/* What the board uses: the console with its two pins, the clock of the real time
+   clock, and the GPIO block with its pin. */
+&uart0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&uart0_pins>;
+	status = "okay";
+};
+
+&rtc0 {
+	status = "okay";
+};
+
+&gpio0 {
+	pinctrl-names = "default";
+	pinctrl-0 = <&gpio0_pins>;
+	status = "okay";
+};

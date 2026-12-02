@@ -1,0 +1,29 @@
+$ dtc -I dts -O dtb -o top.dtb stub-good.dts && check-pins-clocks.py top.dtb
+pin states: 3 consumers, 3 pins, 3 groups
+PASS clock /firmware/zynqmp-firmware/clock-controller id 71: 100000000 Hz from 2 node(s)
+failures: 0
+exit status 0
+
+$ dtc -I dts -O dtb -o top.dtb stub-pin-clash.dts && check-pins-clocks.py top.dtb
+pin states: 4 consumers, 3 pins, 3 groups
+FAIL pin MIO18 is used by /serial@ff000000 and /serial@ff010000
+FAIL group uart0_4_grp is used by /serial@ff000000 and /serial@ff010000
+PASS clock /firmware/zynqmp-firmware/clock-controller id 71: 100000000 Hz from 2 node(s)
+failures: 2
+exit status 2
+
+$ dtc -I dts -O dtb -o top.dtb stub-controller-disabled.dts && check-pins-clocks.py top.dtb
+FAIL /serial@ff000000: pin controller /firmware/zynqmp-firmware/pinctrl is disabled
+FAIL /i2c@ff020000: pin controller /firmware/zynqmp-firmware/pinctrl is disabled
+FAIL /gpio@ff0a0000: pin controller /firmware/zynqmp-firmware/pinctrl is disabled
+pin states: 3 consumers, 3 pins, 3 groups
+PASS clock /firmware/zynqmp-firmware/clock-controller id 71: 100000000 Hz from 2 node(s)
+failures: 3
+exit status 3
+
+$ dtc -I dts -O dtb -o top.dtb stub-clock-clash.dts && check-pins-clocks.py top.dtb
+pin states: 3 consumers, 3 pins, 3 groups
+FAIL clock /firmware/zynqmp-firmware/clock-controller id 71 is assigned 100000000 Hz by /pl-dma@a0000000, 150000000 Hz by /pl-fir@a0010000
+failures: 1
+exit status 1
+

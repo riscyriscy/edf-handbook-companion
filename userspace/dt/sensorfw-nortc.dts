@@ -1,0 +1,8 @@
+/dts-v1/;
+#include "sensorfw.dts"
+
+/* A variant of the board without the real time clock: the later file overrides the
+   property of a node that the earlier file defined. */
+&rtc0 {
+	status = "disabled";
+};

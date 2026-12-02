@@ -1,0 +1,33 @@
+== the layer of the book
+INSANE_SKIP lines: 0, without a reason: 0
+-> exit status 0, as expected
+
+== documented.bb: reasons above and beside the value
+PASS  insane-skip-fixtures/documented.bb:5  INSANE_SKIP:${PN} "ldflags"
+        reason: Vendor binary, no sources and no GNU_HASH section.
+PASS  insane-skip-fixtures/documented.bb:6  INSANE_SKIP:${PN}-dev "dev-elf"
+        reason: the link time symlink points into the vendor directory
+INSANE_SKIP lines: 2, without a reason: 0
+-> exit status 0, as expected
+
+== no-reason.bbappend: no comment, and a comment separated by a blank line
+FAIL  insane-skip-fixtures/no-reason.bbappend:1  INSANE_SKIP:${PN} "buildpaths"
+        no reason stated
+FAIL  insane-skip-fixtures/no-reason.bbappend:5  INSANE_SKIP:${PN} "ldflags"
+        no reason stated
+INSANE_SKIP lines: 2, without a reason: 2
+-> exit status 2, as expected
+
+== weak-reason.bb: a TODO and the single word needed
+FAIL  insane-skip-fixtures/weak-reason.bb:3  INSANE_SKIP:${PN} "already-stripped"
+        no reason stated
+FAIL  insane-skip-fixtures/weak-reason.bb:4  INSANE_SKIP:${PN}-dev "dev-so"
+        no reason stated
+INSANE_SKIP lines: 2, without a reason: 2
+-> exit status 2, as expected
+
+== no-skip.bb: a comment that names INSANE_SKIP
+INSANE_SKIP lines: 0, without a reason: 0
+-> exit status 0, as expected
+
+cases with an unexpected status: 0

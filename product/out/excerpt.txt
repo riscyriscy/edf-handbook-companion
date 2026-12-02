@@ -1,0 +1,30 @@
+$ ./run-product-checks.sh
+== product-top.dts
+$ python3 ../rpu/check-rpu-memory.py build/product-top.dtb
+regions: 7, failures: 0
+$ python3 ../pins/check-pins-clocks.py build/product-top.dtb
+failures: 0
+== product-top-pool-overlap.dts
+$ python3 ../rpu/check-rpu-memory.py build/product-top-pool-overlap.dtb
+FAIL pl-dma-pool@9400000 overlaps rproc0@9800000 by 0x1000000
+regions: 7, failures: 1
+$ python3 ../pins/check-pins-clocks.py build/product-top-pool-overlap.dtb
+failures: 0
+== product-top-pin-clash.dts
+$ python3 ../rpu/check-rpu-memory.py build/product-top-pin-clash.dtb
+regions: 7, failures: 0
+$ python3 ../pins/check-pins-clocks.py build/product-top-pin-clash.dtb
+FAIL pin MIO18 is used by /serial@ff000000 and /serial@ff010000
+FAIL pin MIO19 is used by /serial@ff000000 and /serial@ff010000
+FAIL group uart0_4_grp is used by /serial@ff000000 and /serial@ff010000
+failures: 3
+== boot script, case 3: slot B fails three times, then slot A
+slots started in case 3: BBBA (expected BBBA)
+== summary
+memory: product-top                            exit status 0, expected 0  ok
+pins and clocks: product-top                   exit status 0, expected 0  ok
+memory: product-top-pool-overlap               exit status 1, expected 1  ok
+pins and clocks: product-top-pool-overlap      exit status 0, expected 0  ok
+memory: product-top-pin-clash                  exit status 0, expected 0  ok
+pins and clocks: product-top-pin-clash         exit status 3, expected 3  ok
+boot script: case 3 of 10                      ok

@@ -1,0 +1,37 @@
+/dts-v1/;
+/ {
+	#address-cells = <2>;
+	#size-cells = <2>;
+	firmware {
+		zynqmp-firmware {
+			clk: clock-controller { #clock-cells = <1>; };
+			pinctrl0: pinctrl {
+				status = "okay";
+				uart0_default: uart0-default {
+					mux { groups = "uart0_4_grp"; function = "uart0"; };
+					conf { groups = "uart0_4_grp"; slew-rate = <1>; };
+					conf-rx { pins = "MIO18"; bias-high-impedance; };
+					conf-tx { pins = "MIO19"; bias-disable; };
+				};
+				i2c0_default: i2c0-default {
+					mux { groups = "i2c0_3_grp"; function = "i2c0"; };
+					conf { groups = "i2c0_3_grp"; bias-pull-up; };
+				};
+				spare_default: spare-default {
+					mux { groups = "uart0_4_grp"; function = "uart0"; };
+					conf-rx { pins = "MIO18"; bias-pull-up; };
+				};
+				gpio_default: gpio-default {
+					mux { groups = "gpio0_22_grp"; function = "gpio0"; };
+					conf { pins = "MIO22"; bias-disable; };
+				};
+			};
+		};
+	};
+	uart0: serial@ff000000 { status = "okay"; pinctrl-names = "default"; pinctrl-0 = <&uart0_default>; };
+	i2c0: i2c@ff020000 { status = "okay"; pinctrl-names = "default"; pinctrl-0 = <&i2c0_default>; };
+	gpio: gpio@ff0a0000 { status = "okay"; pinctrl-names = "default"; pinctrl-0 = <&gpio_default>; };
+	spare_uart: serial@ff010000 { status = "okay"; pinctrl-names = "default"; pinctrl-0 = <&spare_default>; };
+	pl-dma@a0000000 { status = "okay"; assigned-clocks = <&clk 71>; assigned-clock-rates = <100000000>; };
+	pl-fir@a0010000 { status = "okay"; assigned-clocks = <&clk 71>; assigned-clock-rates = <100000000>; };
+};

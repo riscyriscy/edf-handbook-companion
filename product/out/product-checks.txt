@@ -1,0 +1,66 @@
+== product-top.dts
+$ dtc -I dts -O dtb -o build/product-top.dtb product-top.dts
+$ python3 ../rpu/check-rpu-memory.py build/product-top.dtb
+PASS rproc0@9800000         0x09800000 0x0020000 
+PASS rsctbl@9820000         0x09820000 0x0000100 size rounds up to 0x1000
+PASS trace@985f000          0x0985f000 0x0001000 
+PASS vdev0vring0@9880000    0x09880000 0x0004000 
+PASS vdev0vring1@9884000    0x09884000 0x0004000 
+PASS vdev0buffer@9888000    0x09888000 0x0078000 
+PASS pl-dma-pool@70000000   0x70000000 0x1400000 
+regions: 7, failures: 0
+
+$ python3 ../pins/check-pins-clocks.py build/product-top.dtb
+pin states: 2 consumers, 2 pins, 2 groups
+PASS clock /firmware/zynqmp-firmware/clock-controller id 71: 100000000 Hz from 2 node(s)
+failures: 0
+
+== product-top-pool-overlap.dts
+$ dtc -I dts -O dtb -o build/product-top-pool-overlap.dtb product-top-pool-overlap.dts
+$ python3 ../rpu/check-rpu-memory.py build/product-top-pool-overlap.dtb
+PASS rproc0@9800000         0x09800000 0x0020000 
+PASS rsctbl@9820000         0x09820000 0x0000100 size rounds up to 0x1000
+PASS trace@985f000          0x0985f000 0x0001000 
+PASS vdev0vring0@9880000    0x09880000 0x0004000 
+PASS vdev0vring1@9884000    0x09884000 0x0004000 
+PASS vdev0buffer@9888000    0x09888000 0x0078000 
+PASS pl-dma-pool@9400000    0x09400000 0x1400000 
+FAIL pl-dma-pool@9400000 overlaps rproc0@9800000 by 0x1000000
+regions: 7, failures: 1
+
+$ python3 ../pins/check-pins-clocks.py build/product-top-pool-overlap.dtb
+pin states: 2 consumers, 2 pins, 2 groups
+PASS clock /firmware/zynqmp-firmware/clock-controller id 71: 100000000 Hz from 2 node(s)
+failures: 0
+
+== product-top-pin-clash.dts
+$ dtc -I dts -O dtb -o build/product-top-pin-clash.dtb product-top-pin-clash.dts
+$ python3 ../rpu/check-rpu-memory.py build/product-top-pin-clash.dtb
+PASS rproc0@9800000         0x09800000 0x0020000 
+PASS rsctbl@9820000         0x09820000 0x0000100 size rounds up to 0x1000
+PASS trace@985f000          0x0985f000 0x0001000 
+PASS vdev0vring0@9880000    0x09880000 0x0004000 
+PASS vdev0vring1@9884000    0x09884000 0x0004000 
+PASS vdev0buffer@9888000    0x09888000 0x0078000 
+PASS pl-dma-pool@70000000   0x70000000 0x1400000 
+regions: 7, failures: 0
+
+$ python3 ../pins/check-pins-clocks.py build/product-top-pin-clash.dtb
+pin states: 3 consumers, 2 pins, 2 groups
+FAIL pin MIO18 is used by /serial@ff000000 and /serial@ff010000
+FAIL pin MIO19 is used by /serial@ff000000 and /serial@ff010000
+FAIL group uart0_4_grp is used by /serial@ff000000 and /serial@ff010000
+PASS clock /firmware/zynqmp-firmware/clock-controller id 71: 100000000 Hz from 2 node(s)
+failures: 3
+
+== boot script, case 3: slot B fails three times, then slot A
+slots started in case 3: BBBA (expected BBBA)
+
+== summary
+memory: product-top                            exit status 0, expected 0  ok
+pins and clocks: product-top                   exit status 0, expected 0  ok
+memory: product-top-pool-overlap               exit status 1, expected 1  ok
+pins and clocks: product-top-pool-overlap      exit status 0, expected 0  ok
+memory: product-top-pin-clash                  exit status 0, expected 0  ok
+pins and clocks: product-top-pin-clash         exit status 3, expected 3  ok
+boot script: case 3 of 10                      ok

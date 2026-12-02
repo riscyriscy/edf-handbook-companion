@@ -1,0 +1,15 @@
+/dts-v1/;
+/* The stub top level tree of the example product: DDR, the shared memory of one R5F core (Chapter 18), the DMA pool
+   of a PL block (Chapter 6) and the pins and clocks of the peripherals. Each file that the tree includes is the file
+   that the chapter of the same topic checks on its own. */
+/ {
+	#address-cells = <2>;
+	#size-cells = <2>;
+	memory@0 {
+		device_type = "memory";
+		reg = <0x0 0x0 0x0 0x80000000>;
+	};
+};
+/include/ "../rpu/r5-memory.dtsi"
+/include/ "../dma/pl-dma-memory.dtsi"
+/include/ "product-io.dtsi"

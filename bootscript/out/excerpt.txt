@@ -1,0 +1,48 @@
+# 3. RAUC installs to slot B and sets the order, but slot B never marks itself good
+$ fw_setenv BOOT_ORDER "B A"; fw_setenv BOOT_B_LEFT 3
+$ boot   # boot 1
+Slot B: attempts left before this boot: 3
+BOOT console=ttyPS0 root=PARTUUID=22222222-2222-4222-8222-222222222222 rootwait rauc.slot=B
+saved: BOOT_ORDER=B A BOOT_A_LEFT=2 BOOT_B_LEFT=2
+$ boot   # boot 2
+Slot B: attempts left before this boot: 2
+BOOT console=ttyPS0 root=PARTUUID=22222222-2222-4222-8222-222222222222 rootwait rauc.slot=B
+saved: BOOT_ORDER=B A BOOT_A_LEFT=2 BOOT_B_LEFT=1
+$ boot   # boot 3
+Slot B: attempts left before this boot: 1
+BOOT console=ttyPS0 root=PARTUUID=22222222-2222-4222-8222-222222222222 rootwait rauc.slot=B
+saved: BOOT_ORDER=B A BOOT_A_LEFT=2 BOOT_B_LEFT=0
+$ boot   # boot 4
+Slot A: attempts left before this boot: 2
+BOOT console=ttyPS0 root=PARTUUID=11111111-1111-4111-8111-111111111111 rootwait rauc.slot=A
+saved: BOOT_ORDER=B A BOOT_A_LEFT=1 BOOT_B_LEFT=0
+
+# 5. Both slots are out of attempts
+$ fw_setenv BOOT_A_LEFT 0; fw_setenv BOOT_B_LEFT 0
+$ boot
+No slot with attempts left
+saved: BOOT_ORDER=B A BOOT_A_LEFT=0 BOOT_B_LEFT=0
+
+# 7. Slot B has no /boot/Image
+$ fw_setenv BOOT_ORDER "B A"; fw_setenv BOOT_A_LEFT 3; fw_setenv BOOT_B_LEFT 3
+$ boot   # disk image whose slot B has no kernel
+Slot B: attempts left before this boot: 3
+do_load() Failed to load '/boot/Image'
+Slot B did not start
+Slot A: attempts left before this boot: 3
+BOOT console=ttyPS0 root=PARTUUID=11111111-1111-4111-8111-111111111111 rootwait rauc.slot=A
+saved: BOOT_ORDER=B A BOOT_A_LEFT=2 BOOT_B_LEFT=2
+
+# 8. The environment cannot be saved
+$ fw_setenv BOOT_ORDER "A B"; fw_setenv BOOT_A_LEFT 3; fw_setenv BOOT_B_LEFT 3
+$ boot   # no environment device
+** Unable to use host 0:0 for saveenv **
+Environment not saved, no slot is started
+No slot with attempts left
+
+# 9. An attempt count of 10 is read as hexadecimal
+$ fw_setenv BOOT_A_LEFT 10
+$ boot
+Slot A: attempts left before this boot: 10
+BOOT console=ttyPS0 root=PARTUUID=11111111-1111-4111-8111-111111111111 rootwait rauc.slot=A
+saved: BOOT_ORDER=A B BOOT_A_LEFT=f BOOT_B_LEFT=3

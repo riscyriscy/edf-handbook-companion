@@ -1,0 +1,95 @@
+/* The parts of the QEMU machine "virt" that this example uses, written as the include
+   file of a processor: what is built into the chip. A board file includes it, switches
+   on what the board uses and sets what depends on the board. */
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+
+/ {
+	compatible = "sensorfw,virt-demo", "linux,dummy-virt";
+	#address-cells = <2>;
+	#size-cells = <2>;
+	interrupt-parent = <&gic>;
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		cpu@0 {
+			device_type = "cpu";
+			compatible = "arm,cortex-a57";
+			reg = <0>;
+		};
+	};
+
+	psci {
+		compatible = "arm,psci-1.0", "arm,psci-0.2", "arm,psci";
+		method = "hvc";
+	};
+
+	timer {
+		compatible = "arm,armv8-timer";
+		always-on;
+		interrupts = <GIC_PPI 13 IRQ_TYPE_LEVEL_LOW>, <GIC_PPI 14 IRQ_TYPE_LEVEL_LOW>,
+			     <GIC_PPI 11 IRQ_TYPE_LEVEL_LOW>, <GIC_PPI 10 IRQ_TYPE_LEVEL_LOW>;
+	};
+
+	gic: interrupt-controller@8000000 {
+		compatible = "arm,cortex-a15-gic";
+		interrupt-controller;
+		#interrupt-cells = <3>;
+		reg = <0x0 0x08000000 0x0 0x10000>, <0x0 0x08010000 0x0 0x10000>;
+	};
+
+	/* One fixed clock feeds the bus and the baud rate generator of every peripheral. */
+	clk24mhz: clock-24mhz {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <24000000>;
+		clock-output-names = "clk24mhz";
+	};
+
+	/* The pin controller of this example is a block of 256 bytes of memory, which the
+	   kernel driver "pinctrl-single" fills with one register value for each pin. */
+	pinctrl: pinctrl@47000000 {
+		compatible = "pinctrl-single";
+		reg = <0x0 0x47000000 0x0 0x100>;
+		#pinctrl-cells = <1>;
+		pinctrl-single,register-width = <32>;
+		pinctrl-single,function-mask = <0xf>;
+
+		uart0_pins: uart0-pins {
+			/* offset, value: function 1 for the transmit and receive pins */
+			pinctrl-single,pins = <0x10 0x1>, <0x14 0x1>;
+		};
+		gpio0_pins: gpio0-pins {
+			pinctrl-single,pins = <0x20 0x2>;
+		};
+	};
+
+	uart0: serial@9000000 {
+		compatible = "arm,pl011", "arm,primecell";
+		reg = <0x0 0x09000000 0x0 0x1000>;
+		interrupts = <GIC_SPI 1 IRQ_TYPE_LEVEL_HIGH>;
+		clocks = <&clk24mhz>, <&clk24mhz>;
+		clock-names = "uartclk", "apb_pclk";
+		status = "disabled";
+	};
+
+	rtc0: rtc@9010000 {
+		compatible = "arm,pl031", "arm,primecell";
+		reg = <0x0 0x09010000 0x0 0x1000>;
+		interrupts = <GIC_SPI 2 IRQ_TYPE_LEVEL_HIGH>;
+		clocks = <&clk24mhz>;
+		clock-names = "apb_pclk";
+		status = "disabled";
+	};
+
+	gpio0: gpio@9030000 {
+		compatible = "arm,pl061", "arm,primecell";
+		reg = <0x0 0x09030000 0x0 0x1000>;
+		interrupts = <GIC_SPI 7 IRQ_TYPE_LEVEL_HIGH>;
+		clocks = <&clk24mhz>;
+		clock-names = "apb_pclk";
+		gpio-controller;
+		#gpio-cells = <2>;
+		status = "disabled";
+	};
+};

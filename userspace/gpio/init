@@ -1,0 +1,15 @@
+#!/bin/sh
+# First process of the initramfs of the GPIO example in Chapter 6 of the EDF Handbook.
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+run() {
+    echo "# $1"
+    eval "$1"
+}
+run "ls -1 --color=never /dev/gpiochip*"
+run "gpio_line /dev/gpiochip0 5 1"
+run "gpio_line /dev/gpiochip0 5 0"
+run "gpio_line /dev/gpiochip0 9 1"
+run "gpio_line /dev/gpiochip3 5 1"
+poweroff -f
