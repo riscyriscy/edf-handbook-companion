@@ -1,0 +1,14 @@
+multiconfig files: 163
+by distribution:
+     28 DISTRO = "amd-zephyr"
+      1 DISTRO = "xilinx-image-recovery"
+     79 DISTRO = "xilinx-standalone"
+     55 DISTRO = "xilinx-standalone-nolto"
+amd-zephyr files by layer:
+  meta-amd-adaptive-socs: 22
+  meta-kria: 6
+  meta-xilinx: 0
+multidomain machines: 25
+openamp-fw-examples recipes:
+  meta-amd-adaptive-socs: 22
+  meta-kria: 4
