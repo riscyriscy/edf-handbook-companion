@@ -1,0 +1,214 @@
+# Output of run.py, filtered to the lines of the boot script, the recipes and the harness.
+# QEMU 8.2.2 xlnx-zcu102, linux-xlnx 6.18.40, U-Boot 2026.01, systemd 255.4 and RAUC 1.11.3 (Ubuntu 24.04 arm64).
+
+## printed: meta-handbook as of commit 8e5f1dc, before the health check and migration changes, one release
+--- boot 1
+Slot A: attempts left before this boot: 3
+handbook-health: application service is not active
+[   32.971287] reboot: Restarting system
+--- boot 2
+Slot A: attempts left before this boot: 2
+handbook-health: application service is not active
+[   29.391632] reboot: Restarting system
+--- boot 3
+Slot A: attempts left before this boot: 1
+handbook-health: application service is not active
+[   31.244803] reboot: Restarting system
+--- boot 4
+Slot B: attempts left before this boot: 3
+Slot B did not start
+No slot with attempts left
+
+## bundle: release 2 holds no update packages, as a bundle of handbook-image does
+--- boot 1
+Slot A: attempts left before this boot: 3
+handbook-migrate: step 1
+test step 1
+handbook-health: ok
+rauc status: marked slot rootfs.0 as good
+== slot A, release 2026.11.1, data format 1
+BOOT_ORDER=A B
+BOOT_A_LEFT=3
+BOOT_B_LEFT=3
+== handbook-migrate.service: active
+== edf-hello.service: active
+== handbook-health.service: inactive
+== boot-complete.target: active
+== rauc-mark-good.service: active
+== install release2
+Installing `/data/release2.raucb` succeeded
+BOOT_ORDER=B A
+BOOT_A_LEFT=3
+BOOT_B_LEFT=3
+[  120.461138] reboot: Restarting system
+--- boot 2
+Slot B: attempts left before this boot: 3
+== slot B, release 2026.11.2, data format 1
+BOOT_ORDER=B A
+BOOT_A_LEFT=3
+BOOT_B_LEFT=2
+== handbook-migrate.service: inactive
+== edf-hello.service: active
+== handbook-health.service: inactive
+== boot-complete.target: inactive
+== rauc-mark-good.service: inactive
+== this root file system has no rauc
+== stands in for a later reset
+[   39.043219] reboot: Restarting system
+--- boot 3
+Slot B: attempts left before this boot: 2
+== slot B, release 2026.11.2, data format 1
+BOOT_ORDER=B A
+BOOT_A_LEFT=3
+BOOT_B_LEFT=1
+== handbook-migrate.service: inactive
+== edf-hello.service: active
+== handbook-health.service: inactive
+== boot-complete.target: inactive
+== rauc-mark-good.service: inactive
+== this root file system has no rauc
+== stands in for a later reset
+[   30.905028] reboot: Restarting system
+--- boot 4
+Slot B: attempts left before this boot: 1
+== slot B, release 2026.11.2, data format 1
+BOOT_ORDER=B A
+BOOT_A_LEFT=3
+BOOT_B_LEFT=0
+== handbook-migrate.service: inactive
+== edf-hello.service: active
+== handbook-health.service: inactive
+== boot-complete.target: inactive
+== rauc-mark-good.service: inactive
+== this root file system has no rauc
+== stands in for a later reset
+[   33.914172] reboot: Restarting system
+--- boot 5
+Slot A: attempts left before this boot: 3
+handbook-health: ok
+rauc status: marked slot rootfs.0 as good
+== slot A, release 2026.11.1, data format 1
+BOOT_ORDER=B A
+BOOT_A_LEFT=3
+BOOT_B_LEFT=0
+== handbook-migrate.service: active
+== edf-hello.service: active
+== handbook-health.service: inactive
+== boot-complete.target: active
+== rauc-mark-good.service: active
+== test done
+
+## fixed: release 2 is good, release 3 has a failing migration, release 4 a failing application
+--- boot 1
+Slot A: attempts left before this boot: 3
+handbook-migrate: step 1
+test step 1
+handbook-health: ok
+rauc status: marked slot rootfs.0 as good
+== slot A, release 2026.11.1, data format 1
+BOOT_ORDER=A B
+BOOT_A_LEFT=3
+BOOT_B_LEFT=3
+== handbook-migrate.service: active
+== edf-hello.service: active
+== handbook-health.service: inactive
+== boot-complete.target: active
+== rauc-mark-good.service: active
+== install release2
+Installing `/data/release2.raucb` succeeded
+BOOT_ORDER=B A
+BOOT_A_LEFT=3
+BOOT_B_LEFT=3
+[  115.898450] reboot: Restarting system
+--- boot 2
+Slot B: attempts left before this boot: 3
+handbook-migrate: step 2
+test step 2
+handbook-health: ok
+rauc status: marked slot rootfs.1 as good
+== slot B, release 2026.11.2, data format 2
+BOOT_ORDER=B A
+BOOT_A_LEFT=3
+BOOT_B_LEFT=3
+== handbook-migrate.service: active
+== edf-hello.service: active
+== handbook-health.service: inactive
+== boot-complete.target: active
+== rauc-mark-good.service: active
+== install release3
+Installing `/data/release3.raucb` succeeded
+BOOT_ORDER=A B
+BOOT_A_LEFT=3
+BOOT_B_LEFT=3
+[  117.106791] reboot: Restarting system
+--- boot 3
+Slot A: attempts left before this boot: 3
+handbook-migrate: step 3
+test step 3 has a bug
+handbook-migrate: step 3 failed
+handbook-health: data migration did not succeed
+[   36.478927] reboot: Restarting system
+--- boot 4
+Slot A: attempts left before this boot: 2
+handbook-migrate: step 3
+test step 3 has a bug
+handbook-migrate: step 3 failed
+handbook-health: data migration did not succeed
+[   28.819708] reboot: Restarting system
+--- boot 5
+Slot A: attempts left before this boot: 1
+handbook-migrate: step 3
+test step 3 has a bug
+handbook-migrate: step 3 failed
+handbook-health: data migration did not succeed
+[   27.553063] reboot: Restarting system
+--- boot 6
+Slot B: attempts left before this boot: 3
+handbook-health: ok
+rauc status: marked slot rootfs.1 as good
+== slot B, release 2026.11.2, data format 2
+BOOT_ORDER=A B
+BOOT_A_LEFT=0
+BOOT_B_LEFT=3
+== handbook-migrate.service: active
+== edf-hello.service: active
+== handbook-health.service: inactive
+== boot-complete.target: active
+== rauc-mark-good.service: active
+== install release4
+Installing `/data/release4.raucb` succeeded
+BOOT_ORDER=A B
+BOOT_A_LEFT=3
+BOOT_B_LEFT=3
+[  119.276202] reboot: Restarting system
+--- boot 7
+Slot A: attempts left before this boot: 3
+handbook-migrate: step 3
+test step 3
+edf-hello: broken build
+handbook-health: application service is not active
+[   36.355683] reboot: Restarting system
+--- boot 8
+Slot A: attempts left before this boot: 2
+edf-hello: broken build
+handbook-health: application service is not active
+[   30.858781] reboot: Restarting system
+--- boot 9
+Slot A: attempts left before this boot: 1
+edf-hello: broken build
+handbook-health: application service is not active
+[   30.163109] reboot: Restarting system
+--- boot 10
+Slot B: attempts left before this boot: 3
+handbook-health: ok
+rauc status: marked slot rootfs.1 as good
+== slot B, release 2026.11.2, data format 3
+BOOT_ORDER=A B
+BOOT_A_LEFT=0
+BOOT_B_LEFT=3
+== handbook-migrate.service: active
+== edf-hello.service: active
+== handbook-health.service: inactive
+== boot-complete.target: active
+== rauc-mark-good.service: active
+== test done

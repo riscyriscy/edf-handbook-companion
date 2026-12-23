@@ -28,7 +28,7 @@ Test layer for "The Embedded AMD EDF Handbook". It targets the Poky reference ma
 | `recipes-rpu/handbook-rpu` | start and stop script, systemd unit and a fixture ELF header |
 | `recipes-update/handbook-fwenv` | `fw_env.config` |
 | `recipes-update/handbook-health` | health check script and unit |
-| `recipes-update/handbook-migrate` | data migration script and unit |
+| `recipes-update/handbook-migrate` | data migration script, unit and data format number |
 | `recipes-update/rauc` | RAUC `system.conf` and the test certificate |
 | `files/wic/handbook-ab.wks` | A/B partition table |
 | `SECURITY.md` | where to report a fault |

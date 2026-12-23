@@ -1,11 +1,19 @@
 #!/bin/sh
-# Run the migration scripts once per release. Idempotent: a repeat run finds the versions equal and exits.
-new=$(cat /etc/handbook-release)
-old=$(cat /data/release 2>/dev/null || echo none)
-[ "$new" = "$old" ] && exit 0
-for s in /usr/lib/handbook/migrate.d/*.sh; do
-    [ -e "$s" ] || continue
-    echo "handbook-migrate: $s ($old to $new)"
-    sh "$s" "$old" "$new" || { echo "handbook-migrate: $s failed" >&2; exit 1; }
+# Bring the data on /data up to the format of this release. The format is a whole number.
+# Data that is already newer, which happens after a rollback, is left as it is. Every step
+# must therefore keep the data readable by the release before it.
+dir=/usr/lib/handbook
+want=$(cat $dir/data-format) || exit 1
+have=$(cat /data/format 2>/dev/null || echo 0)
+case $have in
+    ''|*[!0-9]*) echo "handbook-migrate: /data/format is not a number" >&2; exit 1 ;;
+esac
+while [ "$have" -lt "$want" ]; do
+    have=$((have + 1))
+    s=$dir/migrate.d/$have.sh
+    if [ -e "$s" ]; then
+        echo "handbook-migrate: step $have"
+        sh "$s" || { echo "handbook-migrate: step $have failed" >&2; exit 1; }
+    fi
+    echo "$have" > /data/format.tmp && sync && mv /data/format.tmp /data/format || exit 1
 done
-echo "$new" > /data/release.tmp && sync && mv /data/release.tmp /data/release

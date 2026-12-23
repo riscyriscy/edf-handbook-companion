@@ -7,7 +7,7 @@ set -eu
 unit=$1; serial=$2; ca=$3; ledger=$4
 case "$serial" in [A-Z][A-Z][0-9][0-9][0-9][0-9][0-9][0-9]) ;; *) echo "bad serial format: $serial" >&2; exit 2;; esac
 if [ -f "$ledger" ] && grep -q "^$serial," "$ledger"; then echo "serial $serial is already in the ledger" >&2; exit 3; fi
-id=$unit/identity; mkdir -p "$id"; chmod 0700 "$id"
+id=$unit/identity; mkdir -p "$id"; chmod 0755 "$id"
 # 1. on the unit: key pair and certificate request
 umask 077
 openssl req -new -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout "$id/device.key.pem" -out "$id/device.csr" -subj "/O=Handbook Test/CN=$serial" 2>/dev/null
@@ -18,6 +18,9 @@ subj=$(openssl req -in "$id/device.csr" -noout -subject | sed -n 's/.*CN *= *//p
 printf 'basicConstraints=CA:FALSE\nkeyUsage=digitalSignature\nextendedKeyUsage=clientAuth\n' > "$id/ext.cnf"
 openssl x509 -req -in "$id/device.csr" -CA "$ca/ca.cert.pem" -CAkey "$ca/ca.key.pem" -CAcreateserial -out "$id/device.cert.pem" -days 3650 -extfile "$id/ext.cnf" 2>/dev/null
 rm -f "$id/ext.cnf" "$id/device.csr"
+# The certificate is public. RAUC's streaming helper runs as a sandbox user (nobody by default), so it must be able to
+# read the certificate, and on a unit that streams it must own the key, which stays at mode 0600.
+chmod 0644 "$id/device.cert.pem"
 # 3. install the factory CA certificate, so that the unit can check its own chain. The update keyring is not written here:
 #    it belongs to the root file system image and arrives with the flash image.
 install -m 0644 "$ca/ca.cert.pem" "$id/factory-ca.cert.pem"

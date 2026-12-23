@@ -1,0 +1,25 @@
+$ echo 1 > events/mmc/mmc_request_start/enable
+$ echo 1 > events/mmc/mmc_request_done/enable
+$ dd if=/dev/mmcblk0 of=/dev/null bs=4096 count=1 skip=2048 iflag=direct
+dd-78      [000] .....     3.241741: mmc_request_start: mmc0: start cmd_opcode=18 ...
+dd-78      [000] d.h..     3.243658: mmc_request_done: mmc0: end cmd_opcode=18 cmd_err=0 ...
+$ echo 0 > events/enable
+$ echo sdhci_request > set_graph_function
+$ echo 3 > max_graph_depth
+$ echo function_graph > current_tracer
+$ dd if=/dev/mmcblk0 of=/dev/null bs=4096 count=1 skip=4096 iflag=direct
+ 0)               |  sdhci_request() {
+ 0)               |    sdhci_get_cd() {
+ 0) ! 170.768 us  |      mmc_gpio_get_cd();
+ 0) ! 424.912 us  |    }
+ 0)               |    sdhci_send_command_retry() {
+ 0) # 1018.896 us |      sdhci_send_command();
+ 0) # 1047.024 us |    }
+ 0)   3.008 us    |    irq_enter_rcu();
+ 0)               |    do_interrupt_handler() {
+ 0)   ==========> |
+ 0) ! 355.968 us  |      gic_handle_irq();
+ 0)   <========== |
+ 0) ! 364.640 us  |    }
+ 0)               |    irq_exit_rcu() {
+$ echo nop > current_tracer

@@ -17,7 +17,7 @@ tree() {    # tree FILE: compile one top level file into build/
 }
 for v in "" -pool-overlap -pin-clash; do
     f=product-top$v.dts
-    case "$v" in "") wm=0; wp=0;; -pool-overlap) wm=1; wp=0;; -pin-clash) wm=0; wp=3;; esac
+    case "$v" in "") wm=0; wp=0;; -pool-overlap) wm=6; wp=0;; -pin-clash) wm=0; wp=3;; esac
     say "== $f"; tree $f || exit 99
     stage "memory: ${f%.dts}" $wm python3 ../rpu/check-rpu-memory.py "build/${f%.dts}.dtb"
     stage "pins and clocks: ${f%.dts}" $wp python3 ../pins/check-pins-clocks.py "build/${f%.dts}.dtb"

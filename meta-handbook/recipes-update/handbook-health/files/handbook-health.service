@@ -1,6 +1,6 @@
 [Unit]
 Description=Handbook health check before the boot is marked good
-After=edf-hello.service data.mount
+After=edf-hello.service handbook-migrate.service data.mount
 Before=boot-complete.target
 RequiresMountsFor=/data
 FailureAction=reboot

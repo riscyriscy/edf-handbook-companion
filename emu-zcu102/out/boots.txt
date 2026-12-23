@@ -1,0 +1,69 @@
+--- boot 1
+Loading Environment from FAT... *** Error - No Valid Environment Area found
+Slot A: attempts left before this boot: 3
+== slot A, release 1, kernel 6.18.40-g85261a88dc95, root PARTUUID=fabd1894-...
+$ fw_printenv BOOT_ORDER BOOT_A_LEFT BOOT_B_LEFT
+BOOT_ORDER=A B
+BOOT_A_LEFT=2
+BOOT_B_LEFT=3
+rauc status: marked slot rootfs.0 as good
+Installing `/data/release2.raucb` succeeded
+$ fw_printenv BOOT_ORDER BOOT_A_LEFT BOOT_B_LEFT
+BOOT_ORDER=B A
+BOOT_A_LEFT=3
+BOOT_B_LEFT=3
+--- boot 2
+Loading Environment from FAT... OK
+Slot B: attempts left before this boot: 3
+== slot B, release 2, kernel 6.18.40-g85261a88dc95, root PARTUUID=44a140cb-...
+$ fw_printenv BOOT_ORDER BOOT_A_LEFT BOOT_B_LEFT
+BOOT_ORDER=B A
+BOOT_A_LEFT=3
+BOOT_B_LEFT=2
+rauc status: marked slot rootfs.1 as good
+Installing `/data/release3.raucb` succeeded
+$ fw_printenv BOOT_ORDER BOOT_A_LEFT BOOT_B_LEFT
+BOOT_ORDER=A B
+BOOT_A_LEFT=3
+BOOT_B_LEFT=3
+--- boot 3
+Loading Environment from FAT... OK
+Slot A: attempts left before this boot: 3
+== slot A, release 3, kernel 6.18.40-g85261a88dc95, root PARTUUID=fabd1894-...
+$ fw_printenv BOOT_ORDER BOOT_A_LEFT BOOT_B_LEFT
+BOOT_ORDER=A B
+BOOT_A_LEFT=2
+BOOT_B_LEFT=3
+release 3 fails its health check, so it is not marked good
+--- boot 4
+Loading Environment from FAT... OK
+Slot A: attempts left before this boot: 2
+== slot A, release 3, kernel 6.18.40-g85261a88dc95, root PARTUUID=fabd1894-...
+$ fw_printenv BOOT_ORDER BOOT_A_LEFT BOOT_B_LEFT
+BOOT_ORDER=A B
+BOOT_A_LEFT=1
+BOOT_B_LEFT=3
+release 3 fails its health check, so it is not marked good
+--- boot 5
+Loading Environment from FAT... OK
+Slot A: attempts left before this boot: 1
+== slot A, release 3, kernel 6.18.40-g85261a88dc95, root PARTUUID=fabd1894-...
+$ fw_printenv BOOT_ORDER BOOT_A_LEFT BOOT_B_LEFT
+BOOT_ORDER=A B
+BOOT_A_LEFT=0
+BOOT_B_LEFT=3
+release 3 fails its health check, so it is not marked good
+--- boot 6
+Loading Environment from FAT... OK
+Slot B: attempts left before this boot: 3
+== slot B, release 2, kernel 6.18.40-g85261a88dc95, root PARTUUID=44a140cb-...
+$ fw_printenv BOOT_ORDER BOOT_A_LEFT BOOT_B_LEFT
+BOOT_ORDER=A B
+BOOT_A_LEFT=0
+BOOT_B_LEFT=2
+release 2 runs again after release 3 used up its attempts
+rauc status: marked slot rootfs.1 as good
+$ fw_printenv BOOT_ORDER BOOT_A_LEFT BOOT_B_LEFT
+BOOT_ORDER=A B
+BOOT_A_LEFT=0
+BOOT_B_LEFT=3

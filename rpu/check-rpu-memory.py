@@ -45,11 +45,13 @@ def main():
         print("%-4s %-22s 0x%08x 0x%07x %s" % ("FAIL" if probs else "PASS", name, base, size, "; ".join(probs) or note))
         fail += bool(probs)
     s = sorted(regions, key=lambda r: r[1])
-    for a, b in zip(s, s[1:]):
-        end = -(-(a[1] + a[2]) // align) * align
-        if end > b[1]:
-            print("FAIL %s overlaps %s by 0x%x" % (a[0], b[0], end - b[1]))
-            fail += 1
+    top = lambda r: -(-(r[1] + r[2]) // align) * align
+    # every pair, because a large region can reach past its next neighbor
+    for i, a in enumerate(s):
+        for b in s[i + 1:]:
+            if top(a) > b[1]:
+                print("FAIL %s overlaps %s by 0x%x" % (a[0], b[0], min(top(a), top(b)) - b[1]))
+                fail += 1
     print("regions: %d, failures: %d" % (len(regions), fail))
     return fail
 

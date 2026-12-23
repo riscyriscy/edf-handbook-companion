@@ -1,0 +1,27 @@
+--- a/board/xilinx/zynqmp/zynqmp.c
++++ b/board/xilinx/zynqmp/zynqmp.c
+@@ -299,6 +299,8 @@
+ 
+ static u8 __maybe_unused zynqmp_get_bootmode(void)
+ {
++	return SD_MODE1;	/* emulator only: QEMU 8.2 has no boot mode register */
++
+ 	u8 bootmode;
+ 	u32 reg = 0;
+ 	int ret;
+--- a/drivers/firmware/firmware-zynqmp.c
++++ b/drivers/firmware/firmware-zynqmp.c
+@@ -914,6 +914,13 @@
+ int __maybe_unused xilinx_pm_request(u32 api_id, u32 arg0, u32 arg1, u32 arg2,
+ 				     u32 arg3, u32 arg4, u32 arg5, u32 *ret_payload)
+ {
++	/* emulator only: QEMU 8.2 runs no PMU firmware, so answer every request */
++	if (ret_payload) {
++		memset(ret_payload, 0, PAYLOAD_ARG_CNT * sizeof(u32));
++		ret_payload[1] = ZYNQMP_PM_VERSION;
++	}
++	return 0;
++
+ 	debug("%s at EL%d, API ID: 0x%0x, 0x%0x, 0x%0x, 0x%0x, 0x%0x, 0x%0x, 0x%0x\n",
+ 	      __func__, current_el(), api_id, arg0, arg1, arg2, arg3, arg4, arg5);
+ 

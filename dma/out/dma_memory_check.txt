@@ -28,7 +28,12 @@ PASS vdev0vring0@9880000    0x09880000 0x0004000
 PASS vdev0vring1@9884000    0x09884000 0x0004000 
 PASS vdev0buffer@9888000    0x09888000 0x0078000 
 PASS pl-dma-pool@9400000    0x09400000 0x1400000 
-FAIL pl-dma-pool@9400000 overlaps rproc0@9800000 by 0x1000000
-regions: 7, failures: 1
-exit status 1
+FAIL pl-dma-pool@9400000 overlaps rproc0@9800000 by 0x20000
+FAIL pl-dma-pool@9400000 overlaps rsctbl@9820000 by 0x1000
+FAIL pl-dma-pool@9400000 overlaps trace@985f000 by 0x1000
+FAIL pl-dma-pool@9400000 overlaps vdev0vring0@9880000 by 0x4000
+FAIL pl-dma-pool@9400000 overlaps vdev0vring1@9884000 by 0x4000
+FAIL pl-dma-pool@9400000 overlaps vdev0buffer@9888000 by 0x78000
+regions: 7, failures: 6
+exit status 6
 

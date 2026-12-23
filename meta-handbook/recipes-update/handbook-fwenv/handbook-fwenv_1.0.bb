@@ -5,7 +5,8 @@ LIC_FILES_CHKSUM = "file://${COREBASE}/meta/COPYING.MIT;md5=3da9cfbcb788c80a0384
 SRC_URI = "file://fw_env.config"
 S = "${UNPACKDIR}"
 
-inherit allarch
+# The file differs by machine, so the package is built per machine
+PACKAGE_ARCH = "${MACHINE_ARCH}"
 RDEPENDS:${PN} += "libubootenv-bin"
 
 do_install() {

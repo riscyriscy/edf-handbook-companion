@@ -14,7 +14,9 @@ Test layer for the Poky reference machine (`qemux86-64`). It depends on `openemb
 - `recipes-core/handbook-watchdog`: a systemd watchdog drop-in
 - `recipes-core/handbook-diag`: journald, coredump and pstore drop-ins
 - `recipes-core/handbook-net`: network files and firewall
-- `recipes-kernel/linux`: `pstore.cfg` and `rt.cfg` fragments
+- `recipes-kernel/linux`: `pstore.cfg`, `rt.cfg`, `debugfs.cfg`, `update.cfg` (device-mapper, dm-verity, squashfs, overlayfs), `ftrace.cfg` and `kgdb.cfg` fragments
+- `dynamic-layers/xilinx`: the `linux-xlnx` append that adds `debugfs.cfg`, `pstore.cfg` and `update.cfg` in an EDF build. It is read only when `meta-xilinx-core` is part of the build
+- `recipes-update/handbook-fwenv` holds one `fw_env.config` for each of Versal, Zynq UltraScale+ (SD or eMMC) and Kria K26
 
 ### rauc-lab/
 
@@ -50,6 +52,10 @@ Chapter 12. QEMU guest labs (Ubuntu 6.8 kernel, no KVM, no root).
 | `mkinitramfs.sh`, `init-verity-root`, `root-init`, `init-rauc-lab`, `tests-rauc.sh`, `range-server.py` | Support files of the labs |
 | `out/` | Transcripts quoted in the book |
 
+### emu-zcu102/
+
+Chapters 8, 12 and 17. The A/B update design on the QEMU machine `xlnx-zcu102`, with linux-xlnx and u-boot-xlnx at the revisions that EDF 26.11 pins. `emu-zcu102/README.md` describes it, and `emu-zcu102/systemd-test/` runs the units of the layer under systemd on the same machine.
+
 ### Other directories
 
 | Directory | Chapter | Contents |
@@ -57,6 +63,7 @@ Chapter 12. QEMU guest labs (Ubuntu 6.8 kernel, no KVM, no root).
 | `rpu/` | 18 | Reserved memory fragments (good, overlapping, outside DDR), stub top level device trees, `check-rpu-memory.py` and `run-rpu-check.sh` (needs `dtc` and `python3`), `count-multiconfigs.sh` (the counts quoted in Chapter 18, taken over a checkout of the pinned layers; usage: `count-multiconfigs.sh <directory that holds meta-amd-adaptive-socs, meta-kria and meta-xilinx>`), `out/` with the captured results |
 | `dma/` | 6 | A CMA pool and `u-dma-buf` node fragment with two faulty copies (misaligned, overlapping the R5F region), stub top level trees and `run-dma-check.sh`, which uses `../rpu/check-rpu-memory.py`; `handbook_dmacopy.c`, a dmaengine client, and `qemu/` with `build.sh` (linux-xlnx at the pinned revision with the client built in, needs `gcc-aarch64-linux-gnu`), `runq.sh` (boots it on the QEMU machine `xlnx-zcu102` with two GDMA channels and dmatest), the device tree, `init.c` and the captured output |
 | `ci/` | 15 | `check-watchdog-policy.sh` (checks the effective watchdog settings and the health unit of a root file system; needs `systemd-analyze`); `test_rpu_start.sh` and `fake_remoteproc.py` (nine cases for `handbook-rpu` against a scripted stand-in for the remoteproc sysfs files; needs `python3` and `sh`); `check-diag-policy.sh` (checks journald, coredump and pstore settings of a root file system); `check-budgets.py` and `run-budgets.sh` (boot time and image size gates; `fixtures/` holds `systemd-analyze` outputs); `check-metadata.sh` (metadata checks for CI); `check-insane-skip.sh` (fails every INSANE_SKIP in a layer that has no stated reason; needs `find` and `awk`), `run-insane-skip.sh` and `insane-skip-fixtures/` (run it on the layer and on four small recipe files, with the expected exit status of each); `console_check.py` and `fake_target.py` (boot stage checker and a scripted stand-in for a board console; needs `pexpect`) |
+| `xrt/` | 9 | `xrt_copy.cpp`, an XRT native API program that runs a kernel with one input and one output buffer. Compiled against the headers of the XRT commit that EDF 26.11 pins, not linked or run |
 | `secboot/` | 10 | Secure boot walk-through with `bootgen`: BIF files for authentication and key sources, `bif-from-class.py`, `mkelf.py` (stand-in ELF files) and `run-secboot.sh`, and for Versal `auth-versal.bif`, `keys-versal.bif` and `run-secboot-versal.sh` (`bootgen -arch versal`, stand-in ELF and CDO files). Needs `bootgen` |
 | `debug/` | 8 | `crash.c` and `run-debug.sh`: gdbserver with split debug symbols, x86 and aarch64 (QEMU user mode). Needs `gdb`, `gdbserver`, `gdb-multiarch` and `qemu-user` |
 | `diag/` | 8 | `ramoops.dtsi` (reserved memory node for pstore), stub top level tree and `run-diag-check.sh` (needs `dtc`) |
@@ -73,7 +80,7 @@ Chapter 12. QEMU guest labs (Ubuntu 6.8 kernel, no KVM, no root).
 
 ## Status
 
-The book marks a version, a date or an open check as Run, Docs, Source, Course, Design or Not checked. The layer was parsed, not built. No image booted. The scripts in this repository are the ones that produced the outputs in the book. Check every file against your own versions before using it in a product. Never copy the test keys.
+The book marks a version, a date or an open check as Run, Docs, Source, Course, Design or Not checked. The layer was parsed, not built. No EDF image was built or booted and no AMD board was used; `emu-zcu102` boots the pinned kernel and U-Boot on QEMU. The scripts in this repository are the ones that produced the outputs in the book. Check every file against your own versions before using it in a product. Never copy the test keys.
 
 ## Licence
 

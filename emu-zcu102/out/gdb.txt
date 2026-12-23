@@ -1,0 +1,16 @@
+(gdb) target remote localhost:1235
+(gdb) break mmc_blk_mq_issue_rq
+Breakpoint 1 at 0xffff800080e10190: file drivers/mmc/core/block.c, line 2421.
+(gdb) continue
+Thread 74 hit Breakpoint 1, mmc_blk_mq_issue_rq (...) at drivers/mmc/core/block.c:2421
+(gdb) backtrace 4
+#0  mmc_blk_mq_issue_rq (...) at drivers/mmc/core/block.c:2421
+#1  0xffff800080e11100 in mmc_mq_queue_rq (...) at drivers/mmc/core/queue.c:311
+#2  0xffff80008073dde4 in blk_mq_dispatch_rq_list (...) at block/blk-mq.c:2130
+#3  0xffff800080744f34 in __blk_mq_do_dispatch_sched (...) at block/blk-mq-sched.c:168
+(gdb) info threads 3
+  Id   Target Id           Frame 
+  3    Thread 2 (kthreadd) __switch_to (...) at arch/arm64/kernel/process.c:780
+(gdb) delete
+(gdb) detach
+[Inferior 1 (Remote target) detached]

@@ -15,7 +15,7 @@ echo "hostname=unit42" > merged/etc/device.conf; rm merged/etc/other.conf; echo 
 echo '$ cat lower/etc/device.conf    # lower layer unchanged'; cat lower/etc/device.conf
 echo '$ ls upperfs/upper/etc'; ls -l upperfs/upper/etc | awk 'NR>1{print $1, $5, $NF}'
 echo '$ cat merged/etc/device.conf; ls merged/etc'; cat merged/etc/device.conf; ls merged/etc
-echo '$ rm -rf upperfs/upper/etc/*    # factory reset: empty the upper layer, then mount the overlay again'
+echo '$ rm -rf upperfs/upper/etc/*    # factory reset of etc: empty its upper directory, then remount'
 umount merged; rm -rf upperfs/upper/etc/*; mount -t overlay overlay -o lowerdir=lower,upperdir=upperfs/upper,workdir=upperfs/work merged
 echo '$ cat merged/etc/device.conf; ls merged/etc'; cat merged/etc/device.conf; ls merged/etc
 } > $O 2>&1

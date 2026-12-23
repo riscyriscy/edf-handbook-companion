@@ -1,5 +1,5 @@
 [Unit]
-Description=Handbook data migration on first boot of a release
+Description=Handbook data migration to the format of this release
 RequiresMountsFor=/data
 Before=edf-hello.service
 

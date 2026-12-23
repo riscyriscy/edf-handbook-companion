@@ -7,7 +7,7 @@ S = "${UNPACKDIR}"
 
 inherit systemd allarch
 SYSTEMD_SERVICE:${PN} = "handbook-health.service"
-RDEPENDS:${PN} += "systemd"
+RDEPENDS:${PN} += "systemd handbook-migrate"
 
 do_install() {
     install -d ${D}${bindir} ${D}${systemd_system_unitdir}

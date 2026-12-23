@@ -4,6 +4,8 @@ Description=EDF hello
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/edf-hello
+# A finished oneshot unit is inactive without this, and the health check tests for active.
+RemainAfterExit=yes
 
 [Install]
 WantedBy=multi-user.target

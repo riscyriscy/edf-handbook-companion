@@ -11,7 +11,7 @@ $ cat merged/etc/device.conf; ls merged/etc
 hostname=unit42
 device.conf
 new
-$ rm -rf upperfs/upper/etc/*    # factory reset: empty the upper layer, then mount the overlay again
+$ rm -rf upperfs/upper/etc/*    # factory reset of etc: empty its upper directory, then remount
 $ cat merged/etc/device.conf; ls merged/etc
 hostname=factory
 device.conf

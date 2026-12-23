@@ -1,0 +1,51 @@
+#!/bin/sh
+# /sbin/init of the root file system in each slot of the emulated update run.
+export PATH=/usr/bin
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev 2>/dev/null
+mount -t tmpfs tmp /tmp
+mount -t tmpfs run /run
+mkdir -p /run/dbus /run/lock /dev/disk/by-partlabel
+for p in /sys/class/block/mmcblk0p*; do
+	ln -sf /dev/${p##*/} /dev/disk/by-partlabel/$(sed -n 's/^PARTNAME=//p' $p/uevent)
+done
+mount -t vfat /dev/disk/by-partlabel/esp /efi
+mount -t ext4 /dev/disk/by-partlabel/data /data
+mkdir -p /data/rauc
+dbus-daemon --config-file=/etc/bus.conf --fork
+rauc service >/tmp/rauc.log 2>&1 &
+sleep 8
+echo "== date $(date -u +%Y-%m-%d)"
+
+run() { echo "\$ $*"; "$@"; }
+env_state() { run fw_printenv BOOT_ORDER BOOT_A_LEFT BOOT_B_LEFT; }
+install_bundle() {
+	echo "\$ rauc install $1"
+	rauc install "$1" 2>&1 | grep -E "Installing .* (succeeded|failed)|LastError"
+}
+
+. /etc/handbook-release
+slot=$(sed -n 's/.*rauc.slot=\([AB]\).*/\1/p' /proc/cmdline)
+echo "== slot $slot, release $RELEASE, kernel $(uname -r), root $(sed -n 's/.*root=\([^ ]*\).*/\1/p' /proc/cmdline)"
+env_state
+case $RELEASE in
+1)	run rauc status mark-good
+	install_bundle /data/release2.raucb
+	env_state ;;
+2)	if [ -e /data/installed3 ]; then
+		echo "release 2 runs again after release 3 used up its attempts"
+		run rauc status mark-good
+		env_state
+	else
+		run rauc status mark-good
+		touch /data/installed3
+		install_bundle /data/release3.raucb
+		env_state
+	fi ;;
+*)	echo "release $RELEASE fails its health check, so it is not marked good" ;;
+esac
+umount /data /efi
+sync
+echo "== end of boot"
+while :; do sleep 60; done

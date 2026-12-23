@@ -1,0 +1,13 @@
+[Unit]
+Description=Harness: report and drive the update test
+After=multi-user.target rauc-mark-good.service
+RequiresMountsFor=/data /efi
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/test-driver
+StandardOutput=journal+console
+StandardError=journal+console
+
+[Install]
+WantedBy=multi-user.target

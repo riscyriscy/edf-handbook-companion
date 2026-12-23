@@ -1,0 +1,3 @@
+$ rauc install /data/release2.raucb
+LastError: signature verification failed: Verify error: certificate is not yet valid
+Installing `/data/release2.raucb` failed

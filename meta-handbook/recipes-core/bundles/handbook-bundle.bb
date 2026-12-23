@@ -3,9 +3,9 @@ inherit bundle
 
 RAUC_BUNDLE_FORMAT = "verity"
 RAUC_BUNDLE_COMPATIBLE = "handbook-vpk120"
-RAUC_BUNDLE_VERSION = "2026.1-r2"
+RAUC_BUNDLE_VERSION = "2026.11.2"
 RAUC_BUNDLE_SLOTS = "rootfs"
-RAUC_SLOT_rootfs = "handbook-image"
+RAUC_SLOT_rootfs = "handbook-update-image"
 RAUC_SLOT_rootfs[fstype] = "ext4"
 
 RAUC_KEY_FILE = "/etc/handbook-pki/dev.key.pem"

@@ -1,0 +1,89 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Device tree for the runs of this directory on the QEMU machine xlnx-zcu102: one
+ * Cortex-A53, two UARTs, the real time clock and the SD card. Fixed clocks stand in for the clock driver, which needs
+ * the PMU firmware that QEMU does not run.
+ */
+/dts-v1/;
+#include <dt-bindings/interrupt-controller/arm-gic.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+/ {
+	compatible = "xlnx,zynqmp";
+	#address-cells = <2>;
+	#size-cells = <2>;
+	interrupt-parent = <&gic>;
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+	aliases { serial0 = &uart0; serial1 = &uart1; mmc0 = &sdhci1; };
+
+	cpus {
+		#address-cells = <1>;
+		#size-cells = <0>;
+		cpu@0 { compatible = "arm,cortex-a53"; device_type = "cpu"; reg = <0>; };
+	};
+	memory@0 { device_type = "memory"; reg = <0x0 0x0 0x0 0x40000000>; };
+
+	timer {
+		compatible = "arm,armv8-timer";
+		interrupts = <GIC_PPI 13 (GIC_CPU_MASK_SIMPLE(1) | IRQ_TYPE_LEVEL_LOW)>,
+			     <GIC_PPI 14 (GIC_CPU_MASK_SIMPLE(1) | IRQ_TYPE_LEVEL_LOW)>,
+			     <GIC_PPI 11 (GIC_CPU_MASK_SIMPLE(1) | IRQ_TYPE_LEVEL_LOW)>,
+			     <GIC_PPI 10 (GIC_CPU_MASK_SIMPLE(1) | IRQ_TYPE_LEVEL_LOW)>;
+	};
+
+	clk100: clock-100m { compatible = "fixed-clock"; #clock-cells = <0>; clock-frequency = <100000000>; };
+	clk200: clock-200m { compatible = "fixed-clock"; #clock-cells = <0>; clock-frequency = <200000000>; };
+
+	axi {
+		compatible = "simple-bus";
+		#address-cells = <2>;
+		#size-cells = <2>;
+		ranges;
+
+		gic: interrupt-controller@f9010000 {
+			compatible = "arm,gic-400";
+			#interrupt-cells = <3>;
+			reg = <0x0 0xf9010000 0x0 0x10000>, <0x0 0xf9020000 0x0 0x20000>;
+			interrupt-controller;
+		};
+
+		uart0: serial@ff000000 {
+			compatible = "xlnx,zynqmp-uart", "cdns,uart-r1p12";
+			reg = <0x0 0xff000000 0x0 0x1000>;
+			interrupts = <GIC_SPI 21 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&clk100>, <&clk100>;
+			clock-names = "uart_clk", "pclk";
+		};
+
+		/* The second UART, for kgdb */
+		uart1: serial@ff010000 {
+			compatible = "xlnx,zynqmp-uart", "cdns,uart-r1p12";
+			reg = <0x0 0xff010000 0x0 0x1000>;
+			interrupts = <GIC_SPI 22 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&clk100>, <&clk100>;
+			clock-names = "uart_clk", "pclk";
+		};
+		/* The real time clock, so the kernel has a date to check certificates against */
+		rtc: rtc@ffa60000 {
+			compatible = "xlnx,zynqmp-rtc";
+			reg = <0x0 0xffa60000 0x0 0x100>;
+			interrupts = <GIC_SPI 26 IRQ_TYPE_LEVEL_HIGH>,
+				     <GIC_SPI 27 IRQ_TYPE_LEVEL_HIGH>;
+			interrupt-names = "alarm", "sec";
+		};
+		/* SD1, the card slot of the ZCU102. The generic Arasan compatible keeps
+		 * the driver from calling the PMU firmware for tap delays. */
+		sdhci1: mmc@ff170000 {
+			compatible = "arasan,sdhci-8.9a";
+			reg = <0x0 0xff170000 0x0 0x1000>;
+			interrupts = <GIC_SPI 49 IRQ_TYPE_LEVEL_HIGH>;
+			clocks = <&clk200>, <&clk100>;
+			clock-names = "clk_xin", "clk_ahb";
+			no-1-8-v;
+			disable-wp;
+		};
+	};
+};

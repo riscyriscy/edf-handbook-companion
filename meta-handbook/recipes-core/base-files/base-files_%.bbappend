@@ -1,4 +1,4 @@
-# Mount the shared data partition, and keep the release identity where the health check and migration read it.
+# Mount the shared data partition, and keep the release identity where the health check reads it.
 do_install:append() {
     echo "PARTLABEL=data  /data  ext4  defaults,noatime  0  2" >> ${D}${sysconfdir}/fstab
     install -d ${D}/data

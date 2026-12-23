@@ -1,0 +1,12 @@
+$ bitbake -p                      # the EDF 26.11 layers
+Parsing of 6380 .bb files complete (0 cached, 6380 parsed).
+9629 targets, 705 skipped, 6 masked, 0 errors.
+$ bitbake -p                      # with meta-rauc and meta-handbook
+Parsing of 6406 .bb files complete (0 cached, 6406 parsed).
+9657 targets, 706 skipped, 6 masked, 0 errors.
+WARNING: You have included the meta-rauc layer, but 'rauc' has not been enabled in
+your DISTRO_FEATURES. Some bbappend files and preferred version setting may not take effect.
+$ bitbake -g edf-linux-disk-image && wc -l < pn-buildlist
+766
+$ bitbake -g edf-linux-disk-image && wc -l < pn-buildlist    # with the update packages
+773

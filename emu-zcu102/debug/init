@@ -1,0 +1,30 @@
+#!/bin/sh
+export PATH=/usr/bin
+mount -t proc proc /proc; mount -t sysfs sys /sys; mount -t devtmpfs dev /dev 2>/dev/null
+mount -t tracefs trace /sys/kernel/tracing
+run() { echo "\$ $*"; eval "$*"; }
+cd /sys/kernel/tracing
+echo "== events"
+run 'echo 1 > events/mmc/mmc_request_start/enable'
+run 'echo 1 > events/mmc/mmc_request_done/enable'
+run 'dd if=/dev/mmcblk0 of=/dev/null bs=4096 count=1 skip=2048 iflag=direct 2>/dev/null'
+run "grep -v '^#' trace | cut -c1-150 | head -4"
+run 'echo 0 > events/enable'
+echo "== function_graph"
+run 'echo > trace'
+run 'echo sdhci_request > set_graph_function'
+run 'echo 3 > max_graph_depth'
+run 'echo function_graph > current_tracer'
+run 'dd if=/dev/mmcblk0 of=/dev/null bs=4096 count=1 skip=4096 iflag=direct 2>/dev/null'
+run "grep -v '^#' trace | head -14"
+run 'echo nop > current_tracer'
+cd /
+if grep -q kgdboc= /proc/cmdline; then
+	echo "== kgdb: waiting for gdb"
+	echo g > /proc/sysrq-trigger
+	sleep 2
+	dd if=/dev/mmcblk0 of=/dev/null bs=4096 count=1 skip=8192 iflag=direct 2>/dev/null
+	echo "== guest continued"
+fi
+echo "== end of boot"
+while :; do sleep 60; done

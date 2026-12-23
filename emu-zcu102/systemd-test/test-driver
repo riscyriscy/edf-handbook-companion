@@ -1,0 +1,28 @@
+#!/bin/sh
+# Harness only, not part of the layer. Prints the state of the booted slot and, depending on the
+# role of the release in /etc/test-role, installs the next bundle and reboots.
+role=$(cat /etc/test-role)
+slot=$(sed -n 's/.*rauc.slot=\([AB]\).*/\1/p' /proc/cmdline)
+echo "== slot $slot, release $(cat /etc/handbook-release), data format $(cat /data/format 2>/dev/null || echo none)"
+fw_printenv BOOT_ORDER BOOT_A_LEFT BOOT_B_LEFT
+for u in handbook-migrate edf-hello handbook-health boot-complete.target rauc-mark-good; do
+    case $u in *.target) n=$u ;; *) n=$u.service ;; esac
+    echo "== $n: $(systemctl is-active $n 2>/dev/null)"
+done
+command -v rauc >/dev/null || echo "== this root file system has no rauc"
+go() {
+    echo "== install $1"
+    rauc install /data/$1.raucb 2>&1 | grep -E "Installing .* (succeeded|failed)|LastError"
+    fw_printenv BOOT_ORDER BOOT_A_LEFT BOOT_B_LEFT
+    systemctl reboot
+}
+case $role in
+    1)  if   [ -e /etc/test-noinstall ]; then :
+        elif [ ! -e /data/tried2 ]; then touch /data/tried2; go release2
+        else echo "== test done"; fi ;;
+    2)  if   [ ! -e /data/tried3 ]; then touch /data/tried3; go release3
+        elif [ ! -e /data/tried4 ]; then touch /data/tried4; go release4
+        else echo "== test done"; fi ;;
+    p)  echo "== stands in for a later reset"; systemctl reboot ;;
+    *)  echo "== release with a fault: waiting for the health check" ;;
+esac
