@@ -48,6 +48,7 @@ Chapter 12. QEMU guest labs (Ubuntu 6.8 kernel, no KVM, no root).
 |---|---|
 | `prepare-kernel.sh` | Downloads the kernel image and three modules into `kernel/` |
 | `run-verity-root.sh` | dm-verity root from an initramfs in six cases |
+| `verity-init` | `/init` of a product initramfs: opens the root file system with dm-verity and starts it (Chapter 12) |
 | `run-rauc-verity.sh` | RAUC verity and adaptive bundles in virtio disk slots, damaged bundles, HTTP streaming, and HTTPS streaming with a client certificate (Chapter 12) |
 | `mkinitramfs.sh`, `init-verity-root`, `root-init`, `init-rauc-lab`, `tests-rauc.sh`, `range-server.py` | Support files of the labs |
 | `out/` | Transcripts quoted in the book |

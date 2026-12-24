@@ -1,0 +1,21 @@
+#!/bin/sh
+# /init of the product initramfs: opens the root file system with dm-verity and starts it.
+# The kernel command line, which must come from a verified source, gives the three values.
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+mount -t proc proc /proc; mount -t sysfs sys /sys; mount -t devtmpfs dev /dev
+for a in $(cat /proc/cmdline); do
+    case $a in
+    verity.data=*) DATA=${a#*=} ;;       # partition that holds the squashfs image
+    verity.tree=*) TREE=${a#*=} ;;       # partition that holds the hash tree
+    verity.root=*) ROOTHASH=${a#*=} ;;
+    esac
+done
+n=0
+while [ ! -b "$TREE" ] && [ $n -lt 100 ]; do sleep 0.1; n=$((n + 1)); done
+if veritysetup open "$DATA" vroot "$TREE" "$ROOTHASH" --restart-on-corruption &&
+   mount -t squashfs -o ro /dev/mapper/vroot /newroot; then
+    mount -o move /dev /newroot/dev
+    exec switch_root /newroot /sbin/init
+fi
+echo "verity-init: the root did not open, restarting"
+reboot -f

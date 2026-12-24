@@ -7,8 +7,16 @@ LIC_FILES_CHKSUM = "file://${COREBASE}/meta/COPYING.MIT;md5=3da9cfbcb788c80a0384
 SRC_URI = "file://handbook-rpu0.elf file://handbook-rpu file://handbook-rpu.service"
 S = "${UNPACKDIR}"
 
-inherit systemd allarch
+inherit systemd
 SYSTEMD_SERVICE:${PN} = "handbook-rpu.service"
+
+PACKAGE_ARCH = "${MACHINE_ARCH}"
+# The ELF file runs on the R5F, so its architecture differs from the Cortex-A target of the package.
+INSANE_SKIP:${PN} += "arch"
+# Ship the file as the RPU project built it. The strip tool of the target is for another processor.
+INHIBIT_PACKAGE_STRIP = "1"
+INHIBIT_PACKAGE_DEBUG_SPLIT = "1"
+INHIBIT_SYSROOT_STRIP = "1"
 
 do_install() {
     install -d ${D}${nonarch_base_libdir}/firmware ${D}${bindir} ${D}${systemd_system_unitdir}

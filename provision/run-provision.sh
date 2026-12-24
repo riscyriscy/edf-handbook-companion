@@ -1,6 +1,6 @@
 #!/bin/bash
 # Provision three units against a test PKI, then try four mistakes. Output goes to out/provision.txt.
-# Needs openssl. The root file system is a directory with the keyring and system.conf of the companion layer.
+# Needs openssl and root. The root file system is a directory with the keyring and system.conf of the companion layer.
 cd "$(dirname "$0")"; mkdir -p out; W=/tmp/prov; rm -rf $W; mkdir -p $W/ca $W/ca2 $W/upd $W/upd2 $W/units; HERE=$PWD
 mkca() { openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes -keyout $1/ca.key.pem -out $1/ca.cert.pem -subj "/O=Handbook Test/CN=$2" -days 3650 -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign" 2>/dev/null; }
 mkca $W/ca "Handbook Factory CA"; mkca $W/ca2 "Other Factory CA"

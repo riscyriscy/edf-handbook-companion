@@ -1,5 +1,7 @@
 == the layer of the book
-INSANE_SKIP lines: 0, without a reason: 0
+PASS  ../meta-handbook/recipes-rpu/handbook-rpu/handbook-rpu_1.0.bb:15  INSANE_SKIP:${PN} "arch"
+        reason: The ELF file runs on the R5F, so its architecture differs from the Cortex-A target of the package.
+INSANE_SKIP lines: 1, without a reason: 0
 -> exit status 0, as expected
 
 == documented.bb: reasons above and beside the value
