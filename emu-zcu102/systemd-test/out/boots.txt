@@ -24,12 +24,14 @@ No slot with attempts left
 Slot A: attempts left before this boot: 3
 handbook-migrate: step 1
 test step 1
+handbook-machine-id: 882c7656d4944437b332393b482d3983 stored in bootargs_base
 handbook-health: ok
 rauc status: marked slot rootfs.0 as good
 == slot A, release 2026.11.1, data format 1
 BOOT_ORDER=A B
 BOOT_A_LEFT=3
 BOOT_B_LEFT=3
+== machine ID 882c7656d4944437b332393b482d3983
 == handbook-migrate.service: active
 == edf-hello.service: active
 == handbook-health.service: inactive
@@ -40,7 +42,7 @@ Installing `/data/release2.raucb` succeeded
 BOOT_ORDER=B A
 BOOT_A_LEFT=3
 BOOT_B_LEFT=3
-[  120.461138] reboot: Restarting system
+[   95.162722] reboot: Restarting system
 --- boot 2
 Slot B: attempts left before this boot: 3
 == slot B, release 2026.11.2, data format 1
@@ -54,7 +56,7 @@ BOOT_B_LEFT=2
 == rauc-mark-good.service: inactive
 == this root file system has no rauc
 == stands in for a later reset
-[   39.043219] reboot: Restarting system
+[   30.669156] reboot: Restarting system
 --- boot 3
 Slot B: attempts left before this boot: 2
 == slot B, release 2026.11.2, data format 1
@@ -68,7 +70,7 @@ BOOT_B_LEFT=1
 == rauc-mark-good.service: inactive
 == this root file system has no rauc
 == stands in for a later reset
-[   30.905028] reboot: Restarting system
+[   26.244218] reboot: Restarting system
 --- boot 4
 Slot B: attempts left before this boot: 1
 == slot B, release 2026.11.2, data format 1
@@ -82,7 +84,7 @@ BOOT_B_LEFT=0
 == rauc-mark-good.service: inactive
 == this root file system has no rauc
 == stands in for a later reset
-[   33.914172] reboot: Restarting system
+[   22.920978] reboot: Restarting system
 --- boot 5
 Slot A: attempts left before this boot: 3
 handbook-health: ok
@@ -91,6 +93,7 @@ rauc status: marked slot rootfs.0 as good
 BOOT_ORDER=B A
 BOOT_A_LEFT=3
 BOOT_B_LEFT=0
+== machine ID 882c7656d4944437b332393b482d3983
 == handbook-migrate.service: active
 == edf-hello.service: active
 == handbook-health.service: inactive
@@ -103,12 +106,14 @@ BOOT_B_LEFT=0
 Slot A: attempts left before this boot: 3
 handbook-migrate: step 1
 test step 1
+handbook-machine-id: 2d3a668f90c943bd8618e6fa930b761a stored in bootargs_base
 handbook-health: ok
 rauc status: marked slot rootfs.0 as good
 == slot A, release 2026.11.1, data format 1
 BOOT_ORDER=A B
 BOOT_A_LEFT=3
 BOOT_B_LEFT=3
+== machine ID 2d3a668f90c943bd8618e6fa930b761a
 == handbook-migrate.service: active
 == edf-hello.service: active
 == handbook-health.service: inactive
@@ -119,7 +124,7 @@ Installing `/data/release2.raucb` succeeded
 BOOT_ORDER=B A
 BOOT_A_LEFT=3
 BOOT_B_LEFT=3
-[  115.898450] reboot: Restarting system
+[   98.717521] reboot: Restarting system
 --- boot 2
 Slot B: attempts left before this boot: 3
 handbook-migrate: step 2
@@ -130,6 +135,7 @@ rauc status: marked slot rootfs.1 as good
 BOOT_ORDER=B A
 BOOT_A_LEFT=3
 BOOT_B_LEFT=3
+== machine ID 2d3a668f90c943bd8618e6fa930b761a
 == handbook-migrate.service: active
 == edf-hello.service: active
 == handbook-health.service: inactive
@@ -140,28 +146,28 @@ Installing `/data/release3.raucb` succeeded
 BOOT_ORDER=A B
 BOOT_A_LEFT=3
 BOOT_B_LEFT=3
-[  117.106791] reboot: Restarting system
+[  103.095570] reboot: Restarting system
 --- boot 3
 Slot A: attempts left before this boot: 3
 handbook-migrate: step 3
 test step 3 has a bug
 handbook-migrate: step 3 failed
 handbook-health: data migration did not succeed
-[   36.478927] reboot: Restarting system
+[   32.720661] reboot: Restarting system
 --- boot 4
 Slot A: attempts left before this boot: 2
 handbook-migrate: step 3
 test step 3 has a bug
 handbook-migrate: step 3 failed
 handbook-health: data migration did not succeed
-[   28.819708] reboot: Restarting system
+[   25.053973] reboot: Restarting system
 --- boot 5
 Slot A: attempts left before this boot: 1
 handbook-migrate: step 3
 test step 3 has a bug
 handbook-migrate: step 3 failed
 handbook-health: data migration did not succeed
-[   27.553063] reboot: Restarting system
+[   23.883365] reboot: Restarting system
 --- boot 6
 Slot B: attempts left before this boot: 3
 handbook-health: ok
@@ -170,6 +176,7 @@ rauc status: marked slot rootfs.1 as good
 BOOT_ORDER=A B
 BOOT_A_LEFT=0
 BOOT_B_LEFT=3
+== machine ID 2d3a668f90c943bd8618e6fa930b761a
 == handbook-migrate.service: active
 == edf-hello.service: active
 == handbook-health.service: inactive
@@ -180,24 +187,24 @@ Installing `/data/release4.raucb` succeeded
 BOOT_ORDER=A B
 BOOT_A_LEFT=3
 BOOT_B_LEFT=3
-[  119.276202] reboot: Restarting system
+[   90.603167] reboot: Restarting system
 --- boot 7
 Slot A: attempts left before this boot: 3
 handbook-migrate: step 3
 test step 3
 edf-hello: broken build
 handbook-health: application service is not active
-[   36.355683] reboot: Restarting system
+[   30.399633] reboot: Restarting system
 --- boot 8
 Slot A: attempts left before this boot: 2
 edf-hello: broken build
 handbook-health: application service is not active
-[   30.858781] reboot: Restarting system
+[   25.607571] reboot: Restarting system
 --- boot 9
 Slot A: attempts left before this boot: 1
 edf-hello: broken build
 handbook-health: application service is not active
-[   30.163109] reboot: Restarting system
+[   22.500119] reboot: Restarting system
 --- boot 10
 Slot B: attempts left before this boot: 3
 handbook-health: ok
@@ -206,6 +213,7 @@ rauc status: marked slot rootfs.1 as good
 BOOT_ORDER=A B
 BOOT_A_LEFT=0
 BOOT_B_LEFT=3
+== machine ID 2d3a668f90c943bd8618e6fa930b761a
 == handbook-migrate.service: active
 == edf-hello.service: active
 == handbook-health.service: inactive

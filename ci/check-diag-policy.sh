@@ -1,5 +1,6 @@
 #!/bin/sh
-# Check the diagnostics policy in an unpacked root file system: persistent journal, core dump limits, pstore archive.
+# Check the diagnostics policy in an unpacked root file system: persistent journal, core dump limits, pstore archive,
+# and the mounts that put the journal, core dumps and panic logs on the data partition.
 # Usage: check-diag-policy.sh <rootfs-dir>
 # Needs systemd-analyze on the host. Exit status: number of failed checks.
 root=$1
@@ -24,4 +25,8 @@ for k in ProcessSizeMax ExternalSizeMax MaxUse KeepFree; do
     check "coredump $k is set" test -n "$(val systemd/coredump.conf $k)"
 done
 check "pstore archive removes files after copy (Unlink=yes)" test "$(val systemd/pstore.conf Unlink)" = yes
+# The journal, core dumps and panic logs must not stay on the root slot. Each needs its mount unit, enabled.
+for m in var-log-journal var-lib-systemd-coredump var-lib-systemd-pstore; do
+    check "$m.mount is enabled" test -L "$root/etc/systemd/system/local-fs.target.wants/$m.mount"
+done
 exit $fail

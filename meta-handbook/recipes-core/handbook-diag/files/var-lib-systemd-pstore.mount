@@ -1,0 +1,13 @@
+[Unit]
+Description=Saved panic logs on the data partition
+RequiresMountsFor=/data
+After=var-volatile-lib.service
+
+[Mount]
+What=/data/log/pstore
+Where=/var/lib/systemd/pstore
+Type=none
+Options=bind
+
+[Install]
+WantedBy=local-fs.target

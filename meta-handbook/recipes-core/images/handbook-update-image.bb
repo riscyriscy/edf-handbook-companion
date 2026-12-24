@@ -7,4 +7,5 @@ REQUIRED_DISTRO_FEATURES = "systemd rauc"
 # The A/B partition table of this layer, in files/wic
 WKS_FILES = "handbook-ab.wks"
 
-IMAGE_INSTALL:append = " rauc rauc-conf handbook-health handbook-migrate handbook-fwenv"
+IMAGE_INSTALL:append = " rauc rauc-conf handbook-health handbook-migrate handbook-fwenv \
+    handbook-machine-id"

@@ -21,13 +21,14 @@ Test layer for "The Embedded AMD EDF Handbook". It targets the Poky reference ma
 | `recipes-core/packagegroups` | `packagegroup-handbook-tools` |
 | `recipes-core/bundles` | RAUC bundle recipe |
 | `recipes-core/handbook-watchdog` | systemd watchdog drop-in |
-| `recipes-core/handbook-diag` | journald, coredump and pstore drop-ins, and the mount unit that puts the journal on the data partition |
+| `recipes-core/handbook-diag` | journald, coredump and pstore drop-ins, and the mount units that put the journal, core dumps and panic logs on the data partition |
 | `recipes-core/handbook-net` | network files and firewall |
 | `recipes-kernel/hello-mod` | out-of-tree kernel module |
 | `recipes-kernel/linux` | kernel configuration fragments `pstore.cfg`, `rt.cfg` and `debugfs.cfg` |
 | `recipes-rpu/handbook-rpu` | start and stop script, systemd unit and a fixture ELF header |
 | `recipes-update/handbook-fwenv` | `fw_env.config` |
 | `recipes-update/handbook-health` | health check script and unit |
+| `recipes-update/handbook-machine-id` | script and unit that keep one machine ID per unit in the U-Boot environment |
 | `recipes-update/handbook-migrate` | data migration script, unit and data format number |
 | `recipes-update/rauc` | RAUC `system.conf` and the test certificate |
 | `files/wic/handbook-ab.wks` | A/B partition table, selected by `WKS_FILES` in `handbook-update-image.bb` |

@@ -16,10 +16,10 @@ echo
 for used in 700 1250; do
   img=$W/root$used.ext4; truncate -s 1536M $img; mke2fs -q -F -t ext4 -L rootA $img; mount -o loop $img $W/m; fallocate -l ${used}M $W/m/payload; umount $W/m
   echo "\$ check-budgets.py image root$used.ext4 --wks handbook-ab.wks --part rootA --max-used 75"
-  ./check-budgets.py image $img --wks ../meta-handbook/wic/handbook-ab.wks --part rootA --max-used 75; echo "exit status $?"
+  ./check-budgets.py image $img --wks ../meta-handbook/files/wic/handbook-ab.wks --part rootA --max-used 75; echo "exit status $?"
 done
 img=$W/big.ext4; truncate -s 1600M $img; mke2fs -q -F -t ext4 -L rootA $img
 echo '$ check-budgets.py image big.ext4 --wks handbook-ab.wks --part rootA --max-used 75   # image file larger than the slot'
-./check-budgets.py image $img --wks ../meta-handbook/wic/handbook-ab.wks --part rootA --max-used 75; echo "exit status $?"
+./check-budgets.py image $img --wks ../meta-handbook/files/wic/handbook-ab.wks --part rootA --max-used 75; echo "exit status $?"
 } > out/budgets.txt 2>&1
 cat out/budgets.txt

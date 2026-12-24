@@ -72,8 +72,9 @@ def rootfs(name, role, update=True, bad_migration=False, bad_app=False, data_for
     groups = 'root tty disk lp kmem dialout cdrom tape audio video input kvm render sgx utmp plugdev'.split()
     put(d + '/etc/group', ''.join(f'{g}:x:{i}:\n' for i, g in enumerate(groups)) + 'messagebus:x:101:\nnogroup:x:65534:\n')
     put(d + '/etc/os-release', 'ID=handbook-test\nNAME="Handbook test"\n')
-    put(d + '/etc/machine-id', '0123456789abcdef0123456789abcdef\n')
-    put(d + '/etc/fstab', 'PARTLABEL=esp  /efi  vfat defaults 0 0\nPARTLABEL=data /data ext4 defaults 0 0\n')
+    # releases start with an empty ID, as a Yocto image does; the printed layer had no unit for it
+    put(d + '/etc/machine-id', '0123456789abcdef0123456789abcdef\n' if MODE == 'printed' else '')
+    put(d + '/etc/fstab', 'PARTLABEL=esp  /efi  vfat defaults 0 0\nPARTLABEL=data /data ext4 defaults,nofail 0 0\n')
     link('/usr/lib/systemd/system/multi-user.target', units + '/default.target')
     for u in ('systemd-firstboot.service', 'serial-getty@.service', 'getty@.service', 'systemd-networkd-wait-online.service'):
         link('/dev/null', f'{units}/{u}')
@@ -111,6 +112,11 @@ def rootfs(name, role, update=True, bad_migration=False, bad_app=False, data_for
         copy(recipe('handbook-health', 'handbook-health-check'), d + '/usr/bin/handbook-health-check', 0o755)
         copy(recipe('handbook-health', 'handbook-health.service'), units + '/handbook-health.service')
         link('../handbook-health.service', units + '/boot-complete.target.requires/handbook-health.service')
+        if os.path.isdir(f'{LAYER}/recipes-update/handbook-machine-id'):
+            copy(recipe('handbook-machine-id', 'handbook-machine-id'), d + '/usr/bin/handbook-machine-id', 0o755)
+            copy(recipe('handbook-machine-id', 'handbook-machine-id.service'), units + '/handbook-machine-id.service')
+            link('../handbook-machine-id.service', wants + '/handbook-machine-id.service')
+            put(f'{units}/handbook-machine-id.service.d/harness.conf', '[Service]\nStandardOutput=journal+console\nStandardError=journal+console\n')
         copy(recipe('handbook-migrate', 'handbook-migrate'), d + '/usr/bin/handbook-migrate', 0o755)
         copy(recipe('handbook-migrate', 'handbook-migrate.service'), units + '/handbook-migrate.service')
         link('../handbook-migrate.service', wants + '/handbook-migrate.service')

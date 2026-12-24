@@ -1,6 +1,6 @@
 [Unit]
 Description=Harness: report and drive the update test
-After=multi-user.target rauc-mark-good.service
+After=multi-user.target rauc-mark-good.service handbook-machine-id.service
 RequiresMountsFor=/data /efi
 
 [Service]

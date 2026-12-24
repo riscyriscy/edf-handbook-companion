@@ -5,6 +5,8 @@ role=$(cat /etc/test-role)
 slot=$(sed -n 's/.*rauc.slot=\([AB]\).*/\1/p' /proc/cmdline)
 echo "== slot $slot, release $(cat /etc/handbook-release), data format $(cat /data/format 2>/dev/null || echo none)"
 fw_printenv BOOT_ORDER BOOT_A_LEFT BOOT_B_LEFT
+[ -e /etc/systemd/system/handbook-machine-id.service ] &&
+    echo "== machine ID $(cat /etc/machine-id)"
 for u in handbook-migrate edf-hello handbook-health boot-complete.target rauc-mark-good; do
     case $u in *.target) n=$u ;; *) n=$u.service ;; esac
     echo "== $n: $(systemctl is-active $n 2>/dev/null)"

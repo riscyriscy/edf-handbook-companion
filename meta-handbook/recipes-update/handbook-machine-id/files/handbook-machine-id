@@ -1,0 +1,11 @@
+#!/bin/sh
+# Keep one machine ID for the life of the unit (chapter 8). Without this a new root slot,
+# and a read only root at every boot, starts with a new ID and a new journal directory.
+# systemd takes the ID from the kernel command line, and the boot script adds bootargs_base.
+set -eu
+fw_printenv BOOT_ORDER >/dev/null   # stop here if the environment cannot be read
+base=$(fw_printenv -n bootargs_base 2>/dev/null) || base=
+case $base in *systemd.machine_id=*) exit 0 ;; esac
+read -r id < /etc/machine-id
+fw_setenv bootargs_base "${base:+$base }systemd.machine_id=$id"
+echo "handbook-machine-id: $id stored in bootargs_base"

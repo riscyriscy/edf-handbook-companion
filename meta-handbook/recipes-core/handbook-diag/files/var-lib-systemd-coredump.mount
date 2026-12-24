@@ -1,0 +1,13 @@
+[Unit]
+Description=Core dumps on the data partition
+RequiresMountsFor=/data
+After=var-volatile-lib.service
+
+[Mount]
+What=/data/log/coredump
+Where=/var/lib/systemd/coredump
+Type=none
+Options=bind
+
+[Install]
+WantedBy=local-fs.target

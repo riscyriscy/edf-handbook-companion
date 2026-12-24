@@ -1,7 +1,8 @@
 #!/bin/bash
 # The journal mount of handbook-diag under systemd, across two boots of a QEMU guest (chapter 8).
 # The guest is an initramfs built from the host's systemd and udev, plus a data disk that stays between
-# the boots. Each boot has a new machine ID, as the other root slot of a device can have.
+# the boots. The first pair of boots has a new machine ID each time, as a read only root has. The
+# second pair names one ID on the kernel command line, as handbook-machine-id arranges.
 # Needs qemu-system-x86_64, systemd, udev, cpio, mke2fs and a kernel with virtio and ext4 built in
 # (../verity-vm/prepare-kernel.sh fetches one). No root and no KVM. Writes out/journal-vm.txt.
 set -eu
@@ -39,7 +40,7 @@ cp /usr/lib/udev/rules.d/{50-udev-default,60-persistent-storage,99-systemd}.rule
 printf 'root:x:0:0:root:/:/bin/sh\n' > "$R/etc/passwd"
 printf 'root:x:0:\nsystemd-journal:x:190:\ndisk:x:6:\ntty:x:5:\nkmem:x:9:\n' > "$R/etc/group"
 : > "$R/etc/machine-id"
-echo 'LABEL=data /data ext4 defaults,noatime 0 0' > "$R/etc/fstab"
+echo 'LABEL=data /data ext4 defaults,noatime,nofail 0 0' > "$R/etc/fstab"
 mkdir -p "$R/etc/systemd/system"
 ln -s $S/system/multi-user.target "$R/etc/systemd/system/default.target"
 
@@ -72,18 +73,22 @@ findmnt -n -o SOURCE,TARGET /var/log/journal | sed 's/^/PROBE mount: /'
 ls /data/log/journal | sed 's/^/PROBE on the data disk: /'
 journalctl -t probe -o cat | sed 's/^/PROBE journalctl: /'
 journalctl --merge -t probe -o cat | sed 's/^/PROBE journalctl --merge: /'
+journalctl -b -1 -t probe -o cat 2>&1 | sed 's/^/PROBE journalctl -b -1: /'
 P
 ln -s usr/lib/systemd/systemd "$R/init"
 (cd "$R" && find . | cpio -o -H newc --quiet | gzip -1) > "$W/initramfs.gz"
 
-truncate -s 256M "$W/data.img"; mke2fs -q -t ext4 -L data "$W/data.img"
 {
   echo "# systemd $(systemctl --version | sed -n '1s/^systemd \([0-9]*\).*/\1/p'), var-log-journal.mount and 10-handbook-journald.conf of handbook-diag"
-  for n in 1 2; do
-    echo; echo "# boot $n"
-    timeout 300 qemu-system-x86_64 -m 1024 -nographic -no-reboot -accel tcg -kernel "$KERNEL" -initrd "$W/initramfs.gz" \
-      -drive file="$W/data.img",if=virtio,format=raw \
-      -append "console=ttyS0 panic=-1 loglevel=3 systemd.show_status=0 handbook.boot=$n" 2>&1 | tr -d '\r' | sed -n 's/.*PROBE //p'
+  for id in "" systemd.machine_id=0123456789abcdef0123456789abcdef; do
+    rm -f "$W/data.img"; truncate -s 256M "$W/data.img"; mke2fs -q -t ext4 -L data "$W/data.img"
+    echo; echo "## ${id:-a new machine ID at each boot}"
+    for n in 1 2; do
+      echo; echo "# boot $n"
+      timeout 300 qemu-system-x86_64 -m 1024 -nographic -no-reboot -accel tcg -kernel "$KERNEL" -initrd "$W/initramfs.gz" \
+        -drive file="$W/data.img",if=virtio,format=raw \
+        -append "console=ttyS0 panic=-1 loglevel=3 systemd.show_status=0 handbook.boot=$n $id" 2>&1 | tr -d '\r' | sed -n 's/.*PROBE //p'
+    done
   done
 } | tee "$HERE/out/journal-vm.txt"
 rm -rf "$W"

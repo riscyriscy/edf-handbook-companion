@@ -8,6 +8,9 @@ PASS coredump ExternalSizeMax is set
 PASS coredump MaxUse is set
 PASS coredump KeepFree is set
 PASS pstore archive removes files after copy (Unlink=yes)
+PASS var-log-journal.mount is enabled
+PASS var-lib-systemd-coredump.mount is enabled
+PASS var-lib-systemd-pstore.mount is enabled
 exit status 0
 
 $ check-diag-policy.sh rootfs   # /var/log links to /var/volatile/log (the OpenEmbedded-Core default)
@@ -20,6 +23,9 @@ PASS coredump ExternalSizeMax is set
 PASS coredump MaxUse is set
 PASS coredump KeepFree is set
 PASS pstore archive removes files after copy (Unlink=yes)
+PASS var-log-journal.mount is enabled
+PASS var-lib-systemd-coredump.mount is enabled
+PASS var-lib-systemd-pstore.mount is enabled
 exit status 1
 
 $ dtc -I dts -O dtb -o top.dtb stub-top.dts && check-rpu-memory.py top.dtb

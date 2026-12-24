@@ -1,5 +1,6 @@
 SUMMARY = "RAUC bundle that carries the handbook root file system"
-inherit bundle
+inherit bundle features_check
+REQUIRED_DISTRO_FEATURES = "systemd rauc"
 
 RAUC_BUNDLE_FORMAT = "verity"
 RAUC_BUNDLE_COMPATIBLE = "handbook-vpk120"

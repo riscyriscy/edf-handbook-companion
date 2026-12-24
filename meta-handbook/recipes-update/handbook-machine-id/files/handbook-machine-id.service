@@ -1,0 +1,11 @@
+[Unit]
+Description=Store the machine ID of this unit in the boot loader environment
+ConditionKernelCommandLine=!systemd.machine_id
+RequiresMountsFor=/efi
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/handbook-machine-id
+
+[Install]
+WantedBy=multi-user.target

@@ -38,7 +38,7 @@ for n in range(1, MAX + 1):
     print(f'--- boot {n}', flush=True)
     print(f'boot {n}: {time.time() - t0:.0f} s', file=sys.stderr, flush=True)
     for line in text.splitlines():
-        s = re.sub(r'^\[[ .0-9]+\] (test-driver|handbook-health-check|handbook-migrate|edf-hello|rauc)\[\d+\]: ', '', line)
+        s = re.sub(r'^\[[ .0-9]+\] (test-driver|handbook-health-check|handbook-migrate|handbook-machine-id|edf-hello|rauc)\[\d+\]: ', '', line)
         if SHOW.search(s):
             print(s, flush=True)
     if not ok or '== test done' in text or 'No slot with attempts left' in text:

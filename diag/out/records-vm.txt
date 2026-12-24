@@ -1,0 +1,16 @@
+# systemd 255, read only root, a stand-in for volatile-binds, the files of handbook-diag
+# boot 1
+root file system: read only
+/var/log/journal: /dev/vdb[/log/journal]
+/var/lib/systemd/coredump: /dev/vdb[/log/coredump]
+/var/lib/systemd/pstore: /dev/vdb[/log/pstore]
+core dumps on the data disk: 1
+now: echo c > /proc/sysrq-trigger
+# boot 2
+root file system: read only
+/var/log/journal: /dev/vdb[/log/journal]
+/var/lib/systemd/coredump: /dev/vdb[/log/coredump]
+/var/lib/systemd/pstore: /dev/vdb[/log/pstore]
+core dumps on the data disk: 1
+panic logs on the data disk that name the sysrq crash: yes
+records left in /sys/fs/pstore: 0

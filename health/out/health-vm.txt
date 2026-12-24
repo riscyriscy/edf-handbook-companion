@@ -1,0 +1,10 @@
+# systemd 255, the health unit, check script and fstab line of the layer
+
+# run 1: the data partition is present
+handbook-health: ok
+marked good
+reboot: Power down
+
+# run 2: the data partition is missing
+handbook-health: data partition is not mounted
+reboot: Restarting system

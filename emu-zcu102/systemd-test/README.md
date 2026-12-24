@@ -13,8 +13,8 @@ makes the board go back.
 unit. It installs and boots, is never marked good, and the board goes back after three attempts.
 
 The root file system is not an EDF image. The units, scripts, `system.conf` and `fw_env.config` are
-the files of the layer. `test-driver` and the drop-ins that copy unit output to the console belong to
-the test. `out/boots.txt` is the output of a run.
+the files of the layer. The releases start with an empty machine ID, as a Yocto image does.
+`test-driver` and the drop-ins that copy unit output to the console belong to the test. `out/boots.txt` is the output of a run.
 
 `mkimage.py WORK printed DIR` builds one release from another copy of the layer, here `meta-handbook`
 of commit 8e5f1dc. Its health check never passes, because a finished oneshot unit without

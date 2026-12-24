@@ -12,7 +12,7 @@ Test layer for the Poky reference machine (`qemux86-64`). It depends on `openemb
 - RAUC configuration, health check, data migration, `fw_env.config`, A/B partition table
 - `recipes-rpu/handbook-rpu`: start and stop script, systemd unit and a fixture ELF header
 - `recipes-core/handbook-watchdog`: a systemd watchdog drop-in
-- `recipes-core/handbook-diag`: journald, coredump and pstore drop-ins
+- `recipes-core/handbook-diag`: journald, coredump and pstore drop-ins, and the log mounts
 - `recipes-core/handbook-net`: network files and firewall
 - `recipes-kernel/linux`: `pstore.cfg`, `rt.cfg`, `debugfs.cfg`, `update.cfg` (device-mapper, dm-verity, squashfs, overlayfs), `ftrace.cfg` and `kgdb.cfg` fragments
 - `dynamic-layers/xilinx`: the `linux-xlnx` append that adds `debugfs.cfg`, `pstore.cfg` and `update.cfg` in an EDF build. It is read only when `meta-xilinx-core` is part of the build
@@ -67,7 +67,8 @@ Chapters 8, 12 and 17. The A/B update design on the QEMU machine `xlnx-zcu102`, 
 | `xrt/` | 9 | `xrt_copy.cpp`, an XRT native API program that runs a kernel with one input and one output buffer. Compiled against the headers of the XRT commit that EDF 26.11 pins, not linked or run |
 | `secboot/` | 10 | Secure boot walk-through with `bootgen`: BIF files for authentication and key sources, `bif-from-class.py`, `mkelf.py` (stand-in ELF files) and `run-secboot.sh`, and for Versal `auth-versal.bif`, `keys-versal.bif` and `run-secboot-versal.sh` (`bootgen -arch versal`, stand-in ELF and CDO files). Needs `bootgen` |
 | `debug/` | 8 | `crash.c` and `run-debug.sh`: gdbserver with split debug symbols, x86 and aarch64 (QEMU user mode). Needs `gdb`, `gdbserver`, `gdb-multiarch` and `qemu-user` |
-| `diag/` | 8 | `ramoops.dtsi` (reserved memory node for pstore), stub top level tree and `run-diag-check.sh` (needs `dtc`); `run-journal-vm.sh`, which boots the journal mount of `handbook-diag` twice under systemd in a QEMU guest (needs `qemu-system-x86_64`, `udev` and the kernel of `verity-vm/prepare-kernel.sh`) |
+| `diag/` | 8 | `ramoops.dtsi` (reserved memory node for pstore), stub top level tree and `run-diag-check.sh` (needs `dtc`); `run-journal-vm.sh`, which boots the journal mount of `handbook-diag` twice under systemd in a QEMU guest (needs `qemu-system-x86_64`, `udev` and the kernel of `verity-vm/prepare-kernel.sh`); `run-records-vm.sh`, which crashes a process and panics a guest with a read only root, then finds both records on the data disk (needs `systemd-coredump` as well) |
+| `health/` | 12, 17 | `run-health-vm.sh`, which boots the health check, data migration and fstab line of the layer in a QEMU guest with and without the data partition (needs `qemu-system-x86_64`, `udev` and the kernel of `verity-vm/prepare-kernel.sh`) |
 | `net/` | 7 | systemd-networkd files, the nftables ruleset and unit, and `run-net-check.sh`, which tests the rules in network namespaces (needs root, `iproute2`, `nftables`) |
 | `rt/` | 6 | `check-cyclictest.py` (parses cyclictest output against a limit), `check-rt-config.sh` (checks a kernel configuration for PREEMPT_RT options), fixtures and `run-rt-check.sh` |
 | `storage/` | 7, 10 | `writer.py`, `verify.py` and `run-powercut.sh` (simulated power cuts on a loop device; the cut comes 0.2 to 0.6 s after the start, or at `CUT_AFTER` seconds), `run-fsck.sh` (e2fsck exit statuses), `run-overlay.sh` (read only root with overlay) and `run-luks.sh` (LUKS2 header and key slot checks on an image file for the encrypted data partition of Chapter 10; needs `cryptsetup`, no device mapper) |
