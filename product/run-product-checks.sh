@@ -29,7 +29,7 @@ if [ -x ../bootscript/u-boot-build/u-boot ]; then
     order=$(grep -o 'rauc.slot=[AB]' "$tmp/case3.txt" | sed 's/rauc.slot=//' | tr -d '\n')
     say "slots started in case 3: $order (expected BBBA)"
     st=1; [ "$order" = BBBA ] && st=0
-    summary+=("$(printf '%-46s %s' 'boot script: case 3 of 10' "$([ $st = 0 ] && echo ok || echo UNEXPECTED)")")
+    summary+=("$(printf '%-46s %s' 'boot script: case 3 of 11' "$([ $st = 0 ] && echo ok || echo UNEXPECTED)")")
     unexpected=$((unexpected+st))
 else
     say "sandbox build not found: boot stage skipped"; summary+=("boot script: skipped")

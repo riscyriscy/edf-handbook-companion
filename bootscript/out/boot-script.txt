@@ -134,3 +134,14 @@ $ fw_setenv BOOT_A_LEFT 0; fw_setenv BOOT_B_LEFT 0
 $ boot   # ab_boot is unset before the script runs; printenv ab_boot afterwards
 No slot with attempts left
 ab_boot=booti ${kernel_addr_r} - ${fdtcontroladdr}
+
+== 11. The product adds its own kernel parameters
+$ fw_setenv bootargs_base uio_pdrv_genirq.of_id=generic-uio
+$ boot
+Saving Environment to EXT4... file found, deleting
+done
+OK
+Slot A: attempts left before this boot: 3
+17 bytes read in 0 ms
+BOOT console=ttyPS0 uio_pdrv_genirq.of_id=generic-uio root=PARTUUID=11111111-1111-4111-8111-111111111111 rootwait rauc.slot=A
+poweroff ...

@@ -1,0 +1,19 @@
+# systemd 255, var-log-journal.mount and 10-handbook-journald.conf of handbook-diag
+
+# boot 1
+machine ID 8a5a4e2a450f4c489127264e84dcdded
+units: active active 
+mount: /dev/vda[/log/journal] /var/log/journal
+on the data disk: 8a5a4e2a450f4c489127264e84dcdded
+journalctl: line written by boot 1
+journalctl --merge: line written by boot 1
+
+# boot 2
+machine ID 1b39aff54f604035ab61cfbf24f7deed
+units: active active 
+mount: /dev/vda[/log/journal] /var/log/journal
+on the data disk: 1b39aff54f604035ab61cfbf24f7deed
+on the data disk: 8a5a4e2a450f4c489127264e84dcdded
+journalctl: line written by boot 2
+journalctl --merge: line written by boot 1
+journalctl --merge: line written by boot 2

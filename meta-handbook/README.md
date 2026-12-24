@@ -21,7 +21,7 @@ Test layer for "The Embedded AMD EDF Handbook". It targets the Poky reference ma
 | `recipes-core/packagegroups` | `packagegroup-handbook-tools` |
 | `recipes-core/bundles` | RAUC bundle recipe |
 | `recipes-core/handbook-watchdog` | systemd watchdog drop-in |
-| `recipes-core/handbook-diag` | journald, coredump and pstore drop-ins |
+| `recipes-core/handbook-diag` | journald, coredump and pstore drop-ins, and the mount unit that puts the journal on the data partition |
 | `recipes-core/handbook-net` | network files and firewall |
 | `recipes-kernel/hello-mod` | out-of-tree kernel module |
 | `recipes-kernel/linux` | kernel configuration fragments `pstore.cfg`, `rt.cfg` and `debugfs.cfg` |

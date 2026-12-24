@@ -1,7 +1,8 @@
 #!/bin/bash
 # Runs edf-ab-boot.cmd in the U-Boot sandbox. Each call of boot() is one start of U-Boot; the saved
 # environment lives in an ext4 image that stands in for the SPI flash environment of a board.
-# The booti command is replaced by a stub, because the sandbox is x86. Usage: run-boot-script.sh [build-dir]
+# The booti command is replaced by a stub, because the sandbox is x86. The console argument is put
+# into /chosen of the sandbox device tree, where the device tree of a board has it. Usage: run-boot-script.sh [build-dir]
 set -e
 here=$(cd "$(dirname "$0")" && pwd)
 build=${1:-$here/u-boot-build}
@@ -32,10 +33,11 @@ mkdisk disk-nokernel.img rootB-empty
 newenv
 
 STUB='echo BOOT ${bootargs}; poweroff'
-common='setenv devtype host; setenv devnum 1; setenv kernel_addr_r 0x2000000; setenv bootargs_base console=ttyPS0; setenv ab_boot '"'$STUB'"'; load hostfs - 0x1000000 edf-ab-boot.scr'
+common='setenv devtype host; setenv devnum 1; setenv kernel_addr_r 0x2000000; fdt addr -q ${fdtcontroladdr}; fdt set /chosen bootargs console=ttyPS0; setenv ab_boot '"'$STUB'"'; load hostfs - 0x1000000 edf-ab-boot.scr'
 filt() { tr -d '\r' | sed -n '/^## Executing script/,$p' | sed '1d' | grep -v '^$' | grep -v '^\[?25h' || true; }
 boot() {       # boot [disk-image]: one start of U-Boot that runs the script
-    "$UBOOT" -T -c "host bind 0 envdisk.img; host bind 1 ${1:-disk.img}; env select EXT4; env load; $common; source 0x1000000" 2>&1 | filt
+    # A board sets fdtcontroladdr after it loads the environment; env load at the prompt drops it, so keep it.
+    "$UBOOT" -T -c "host bind 0 envdisk.img; host bind 1 ${1:-disk.img}; ctl=\${fdtcontroladdr}; env select EXT4; env load; setenv fdtcontroladdr \${ctl}; $common; source 0x1000000" 2>&1 | filt
 }
 fwsetenv() {   # fwsetenv "name value" ...: what fw_setenv does from Linux
     local cmds=""; for kv in "$@"; do cmds="$cmds setenv ${kv%% *} '${kv#* }';"; done
@@ -92,4 +94,9 @@ fwsetenv "BOOT_ORDER A B" "BOOT_A_LEFT 0" "BOOT_B_LEFT 0"
 echo '$ fw_setenv BOOT_A_LEFT 0; fw_setenv BOOT_B_LEFT 0'
 echo '$ boot   # ab_boot is unset before the script runs; printenv ab_boot afterwards'
 "$UBOOT" -T -c "host bind 0 envdisk.img; host bind 1 disk.img; env select EXT4; env load; setenv ab_boot; setenv devtype host; setenv devnum 1; load hostfs - 0x1000000 edf-ab-boot.scr; source 0x1000000; printenv ab_boot" 2>&1 | filt
+
+case_ "11. The product adds its own kernel parameters"
+fwsetenv "BOOT_ORDER A B" "BOOT_A_LEFT 3" "bootargs_base uio_pdrv_genirq.of_id=generic-uio"
+echo '$ fw_setenv bootargs_base uio_pdrv_genirq.of_id=generic-uio'
+echo '$ boot'; boot
 } 2>&1 | tee "$here/out/boot-script.txt"

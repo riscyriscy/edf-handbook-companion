@@ -1,0 +1,12 @@
+[Unit]
+Description=Journal on the data partition
+RequiresMountsFor=/data
+
+[Mount]
+What=/data/log/journal
+Where=/var/log/journal
+Type=none
+Options=bind
+
+[Install]
+WantedBy=local-fs.target

@@ -1,6 +1,7 @@
 # A/B slot selection for the uboot backend of RAUC.
 # Run from the boot script path of EDF, where devtype and devnum name the boot device.
-# bootargs_base holds the console and the mount mode of the product.
+# The kernel arguments start from /chosen in the device tree, as in edf-linux-boot.cmd.
+# bootargs_base, when it is set, adds the parameters of the product.
 # The counters are hexadecimal, so keep the RAUC attempt count at 9 or lower.
 test -n "${BOOT_ORDER}" || setenv BOOT_ORDER "A B"
 test -n "${BOOT_A_LEFT}" || setenv BOOT_A_LEFT 3
@@ -20,7 +21,10 @@ for s in ${BOOT_ORDER}; do
         if part number ${devtype} ${devnum} root${s} pn; then
           if part uuid ${devtype} ${devnum}:${pn} uuid; then
             if ext4load ${devtype} ${devnum}:${pn} ${kernel_addr_r} /boot/Image; then
-              setenv bootargs "${bootargs_base} root=PARTUUID=${uuid} rootwait rauc.slot=${s}"
+              setenv bootargs
+              fdt addr -q ${fdtcontroladdr}
+              fdt get value bootargs /chosen bootargs
+              setenv bootargs "${bootargs} ${bootargs_base} root=PARTUUID=${uuid} rootwait rauc.slot=${s}"
               run ab_boot
             fi
           fi
