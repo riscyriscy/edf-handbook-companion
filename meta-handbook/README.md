@@ -17,7 +17,7 @@ Test layer for "The Embedded AMD EDF Handbook". It targets the Poky reference ma
 | `recipes-apps/edf-app` | CMake application |
 | `recipes-core/base-files` | bbappend that mounts the data partition and writes the release identity |
 | `recipes-core/busybox` | bbappend with a configuration fragment |
-| `recipes-core/images` | `handbook-image` |
+| `recipes-core/images` | `handbook-image`, and `handbook-update-image`, which adds the update pieces and keeps the SSH host keys on the data partition |
 | `recipes-core/packagegroups` | `packagegroup-handbook-tools` |
 | `recipes-core/bundles` | RAUC bundle recipe |
 | `recipes-core/handbook-watchdog` | systemd watchdog drop-in |

@@ -45,7 +45,7 @@ bytes written to slot B: 16384
 slot B equals img3
 # E. Streaming over HTTPS with the unit certificate (mutual TLS); each case restarts the RAUC service with its own configuration
 # The streaming helper runs as the sandbox user nobody (uid 65534), so the files named by tls-cert and tls-key must be readable by that user
-as provisioned: -rw------- owner 0 /lab/tls/device.cert.pem
+as provisioned: -rw-r--r-- owner 0 /lab/tls/device.cert.pem
 as provisioned: -rw------- owner 0 /lab/tls/device.key.pem
 $ rauc --conf sys-nocert.conf install https://10.0.2.2:8443/v2.raucb    (the server is trusted, no client certificate)
 LastError: Failed to stream bundle https://10.0.2.2:8443/v2.raucb: failed to configure streaming: server not responding

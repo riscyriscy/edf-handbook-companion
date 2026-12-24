@@ -1,0 +1,21 @@
+# sshdgenkeys.service and sshd_check_keys of OpenEmbedded-Core, OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
+
+## as the openssh recipe installs it
+# boot 1, a fresh root
+data: active, sshdgenkeys: active
+key file: /var/run/ssh/ssh_host_ecdsa_key
+offered: SHA256:fl33wLw3qaHQRNiLXsBItrJ7HHdjBcz1qqjZeedBR9I
+# boot 2, a fresh root
+data: active, sshdgenkeys: active
+key file: /var/run/ssh/ssh_host_ecdsa_key
+offered: SHA256:D0qso2M060gOS7X7YfN10dVJTNVpP+Dn1cB600COSYw
+
+## with handbook_ssh_host_keys of the update image
+# boot 1, a fresh root
+data: active, sshdgenkeys: active
+key file: /data/ssh/ssh_host_ecdsa_key
+offered: SHA256:2rB5OPoVll9KoSFzHItWeduSeqSJML4s93AUJdOJnQQ
+# boot 2, a fresh root
+data: active, sshdgenkeys: active
+key file: /data/ssh/ssh_host_ecdsa_key
+offered: SHA256:2rB5OPoVll9KoSFzHItWeduSeqSJML4s93AUJdOJnQQ
