@@ -13,7 +13,7 @@ echo '$ echo "x" > lower/etc/new     # write to the squashfs layer directly'; (e
 echo '$ echo "hostname=unit42" > merged/etc/device.conf; rm merged/etc/other.conf; echo n > merged/etc/new'
 echo "hostname=unit42" > merged/etc/device.conf; rm merged/etc/other.conf; echo n > merged/etc/new
 echo '$ cat lower/etc/device.conf    # lower layer unchanged'; cat lower/etc/device.conf
-echo '$ ls upperfs/upper/etc'; ls -l upperfs/upper/etc | awk 'NR>1{print $1, $5, $NF}'
+echo '$ ls -l upperfs/upper/etc'; LC_ALL=C ls -l upperfs/upper/etc
 echo '$ cat merged/etc/device.conf; ls merged/etc'; cat merged/etc/device.conf; ls merged/etc
 echo '$ rm -rf upperfs/upper/etc/*    # factory reset of etc: empty its upper directory, then remount'
 umount merged; rm -rf upperfs/upper/etc/*; mount -t overlay overlay -o lowerdir=lower,upperdir=upperfs/upper,workdir=upperfs/work merged
